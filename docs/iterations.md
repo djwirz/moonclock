@@ -1,0 +1,31 @@
+# Iterations
+
+Designs to try, after one works. Each is a swappable moon or dial in the simulator. Add ideas freely; record what was learned, and keep the parts that survive. Nothing here has been tested physically.
+
+## Starting point (spec §6.1)
+Moon above, dial below: fixed translucent globe with a turning half shade inside; 24-hour dial with one hand.
+
+## Moon
+| Idea | The appeal | The doubt |
+|---|---|---|
+| Half shade inside a fixed globe (start) | One moving part, true phase shape, markings stay still | How sharp the edge is; where the shaft and wiring go |
+| Whole globe turns, half translucent and half opaque | Simpler optics, crisp edge | The surface markings turn with it |
+| Ring or columns of LEDs inside a fixed globe | No moving parts, silent | Steps and bleed instead of a clean edge |
+| Light moving around a solid textured moon | Real shadows across the surface, light thrown on the wall | A full moon needs the light on the viewer's side |
+| Rotating half-dark ball lit by the room | Very simple | Does not glow, so it misses the point in the dark |
+
+## Dial
+| Idea | The appeal | The doubt |
+|---|---|---|
+| 24-hour, one hand, noon on top (start) | Marks never collide; reads like an instrument | Unfamiliar; coarse minutes |
+| 12-hour hands inside a 24-hour sun ring | Reads like a clock | Marks do not line up with the hour hand |
+| 12-hour with sunrise and sunset on separate tracks | Familiar, and marks meet the hour hand | Two tracks to build and to read |
+| Daylight arc instead of, or with, two marks | Shows day length at a glance | Harder to make physically |
+
+## Whole piece
+- Spacing and proportion of the two halves; one board or two objects.
+- Wood, finish and how much is visible in the dark.
+- Light from the dial itself, or the moon alone.
+
+## What was learned
+Nothing yet.

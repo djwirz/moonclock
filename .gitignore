@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+node_modules/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+# local settings such as your own location never get committed
+*.local.json
