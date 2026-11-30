@@ -1,0 +1,96 @@
+# moonclock: spec (draft)
+
+Follows the kit's artifact spec, then adds the design and the slice plan.
+
+## 1. One line
+A browser simulator of a wall piece with a glowing moon and a 24-hour sun dial, for deciding whether to build the real one.
+
+## 2. Skills it proves
+None targeted. This is for fun.
+
+## 3. Problem and users
+- Who: Dan first; anyone who follows the portfolio link second.
+- Today: the idea exists as notes. There is no way to see it, or to compare designs.
+- Why it matters: seeing it work in a dark room is how Dan decides what, if anything, to build.
+
+## 4. Scope
+
+**Must have (version one)**
+- A front view in a dark room: the moon above, the dial below, as two parts of one piece.
+- A moon that glows with the phase for the chosen date, waxing and waning, with its light on the wall around it. It is the centre of the work.
+- A 24-hour dial with one hand and two rim marks for local sunrise and sunset.
+- Any date, time and location; playback that runs through a day, a month and a year.
+- Astronomy tested against a published reference.
+- Hosted at a public address.
+
+**Nice to have**
+- Daylight arc between the two marks.
+- A lit-room view that shows wood and form.
+- Simulated ambient light dimming the moon.
+
+**Non-goals, on purpose**
+- Firmware, hardware, a bill of materials or CAD in version one.
+- Moonrise and moonset, eclipses, planets.
+- The tilt of the moon's terminator in the sky. The south of the equator mirrors the moon; nothing finer.
+- A 3D engine or a free camera (ADR 0003).
+- Accounts, a server, analytics.
+
+## 5. Success
+- Dan watches it in a dark room and either wants to build it or can say what to change.
+- Sunrise and sunset agree with the reference within a couple of minutes at mid latitudes, and the lit fraction of the moon within a couple of percentage points. These are targets to confirm in slice 1.
+
+**Constraints:** no deadline; free hosting; no personal data, and never a home location; the only data is astronomy and published reference values.
+
+## 6. Design
+
+### 6.1 The piece (starting design, not a hardware decision)
+**Moon.** A fixed translucent globe with the lunar surface in its thickness, as in a lithophane. A light at the centre, and inside the globe an opaque half shade that turns once per lunar month. The surface markings stay still while the shadow moves across them. With an ideal point source the boundary is a true great circle, so crescent and gibbous come out the right shape. A real LED, shaft and shell will soften and mark it, and only a physical test can say how much. New moon is dark; whether to keep a faint glow then is open.
+
+**Dial.** One revolution a day, noon at the top, midnight at the bottom, so sunrise sits on the left and sunset on the right. Marks move along the rim through the year. Greenwich ranges widely between summer and winter; high latitudes have days with no sunrise or sunset, which the simulator must show without breaking.
+
+**Why not 12 hours first.** Sunrise and sunset share a position on a 12-hour dial whenever day length is twelve hours, in March and again in September, and sit close for weeks around it. Two physical marks on one track would collide. The 12-hour layouts that cope are in [iterations](iterations.md).
+
+### 6.2 Software (ADRs 0002 and 0003)
+
+    date, time, location
+        -> astronomy core (Python)
+        -> clock state: hand angle, sunrise and sunset angles or "none", moon phase angle
+        -> dial renderer + moon renderer (each swappable)
+
+- The core is pure: no clock reads, no network, no time-zone database. It takes UTC instants.
+- Time zones and daylight saving are the page's job, using the browser's own zone data. The dial shows civil time, and the hand and marks shift together.
+- A moon renderer draws what a named mechanism would produce, not an ideal picture of the moon, so designs can be compared fairly.
+
+### 6.3 Location
+Greenwich by default. A viewer may type a latitude, longitude and time zone, kept only in their browser. No geolocation prompt, and no location in the address bar.
+
+## 7. Quality plan
+- **Tests:** the core against committed reference values across several latitudes (both hemispheres, one polar), dates in several years, and the days around equinoxes, solstices and new and full moons. Run under CPython and under MicroPython built with single-precision floats.
+- **Reference:** candidates are the US Naval Observatory's data services for rise, set and phase times, and JPL Horizons for lit fraction. Verify access and terms in slice 1.
+- **End to end:** the hosted page loads, computes a known date and shows the expected state.
+- **Evals:** none; no AI features.
+- **Observability:** errors shown on the page and in the console. Nothing is collected from viewers.
+- **Accessibility and performance:** the state is also available as text; controls work from the keyboard and on a phone; playback respects reduced motion; first load is quick on a phone.
+- **Security:** static files, no secrets. Pinned versions of anything loaded from elsewhere.
+- **CI/CD:** lint, types and tests on every PR; merges to `main` publish the site.
+
+**Depth target:** current rung 0, target 3 (engineered), as far as a static site has things to engineer.
+
+## 8. Slice plan
+The build order. Each slice is one PR.
+
+1. **Core.** Sunrise, sunset and moon phase in Python, with reference tests, single-precision run and CI.
+2. **Skeleton, live.** A static page runs the core under MicroPython in the browser, with date, time and location controls and the state as text and a plain drawing. Published.
+3. **The moon.** Dark room, glowing globe, the half-shade mechanism, light on the wall.
+4. **The dial.** 24-hour face, hand, rim marks, joined to the moon as one piece.
+5. **Time travel.** Playback through day, month and year; phone layout; a recording for the README. Version one is done.
+
+Then iterate from [iterations](iterations.md), one design per PR.
+
+## 9. Open questions
+- Does the moon keep a faint glow at new moon?
+- How big is the moon against the dial, and how far apart are the two parts?
+- Which surface map for the moon, under what licence? NASA's lunar maps are the first place to look (verify).
+- Is one 24-hour hand enough to read, or is a minute display wanted?
+- Hardware, later: motor-driven hand or a movement (a plain movement ignores daylight saving); how marks are moved; noise; homing; power loss; setting time and location.
+- Does the browser build of MicroPython meet the load-time target? Measure in slice 2.
