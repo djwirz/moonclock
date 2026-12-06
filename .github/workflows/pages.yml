@@ -22,6 +22,7 @@ jobs:
           node-version: "22"
       - run: tools/build_site.sh
       - run: node tests/site_smoke.mjs
+      - run: node tests/moon_test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

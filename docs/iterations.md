@@ -28,4 +28,4 @@ Moon above, dial below: fixed translucent globe with a turning half shade inside
 - Light from the dial itself, or the moon alone.
 
 ## What was learned
-Nothing yet.
+- Slice 3, simulator only: the half-shade moon gets crescent and gibbous shapes right by construction, and its lit area matches the astronomy to within about 0.2% across the cycle. That is geometry. Nothing here has been learned about diffusion, bleed, edge sharpness or how the glow reads on a real wall; those need a physical test.

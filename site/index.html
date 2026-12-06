@@ -23,8 +23,32 @@
   </form>
   <p id="error" role="alert" hidden></p>
 
-  <section class="pictures" aria-label="Drawing">
-    <svg id="moon" viewBox="0 0 120 120" role="img" aria-label="Moon phase"></svg>
+  <section class="room" aria-label="The moon in a dark room">
+    <canvas id="moon" width="480" height="480" role="img" aria-label="The moon, lit to the current phase"></canvas>
+  </section>
+
+  <details id="moon-settings">
+    <summary>Moon settings</summary>
+    <p class="fine" id="mechanism"></p>
+    <div class="settings">
+      <label class="check"><input id="phase-own" type="checkbox"> Choose the phase myself</label>
+      <label>Phase angle <output id="phase-out"></output>
+        <input id="phase" type="range" min="0" max="360" step="1" value="180"></label>
+      <label>Shade edge <output id="edge-out"></output>
+        <input id="edge" type="range" min="0" max="0.3" step="0.005" value="0.05"></label>
+      <label>Glow reach <output id="reach-out"></output>
+        <input id="reach" type="range" min="0.1" max="2" step="0.05" value="0.8"></label>
+      <label>Glow strength <output id="strength-out"></output>
+        <input id="strength" type="range" min="0" max="1" step="0.05" value="0.55"></label>
+      <label>New-moon glow <output id="newglow-out"></output>
+        <input id="newglow" type="range" min="0" max="0.5" step="0.01" value="0"></label>
+      <label>Surface contrast <output id="contrast-out"></output>
+        <input id="contrast" type="range" min="0" max="2" step="0.05" value="1"></label>
+      <button type="button" id="settings-reset">Reset settings</button>
+    </div>
+  </details>
+
+  <section class="pictures" aria-label="Dial">
     <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="24-hour dial"></svg>
   </section>
 
@@ -34,7 +58,7 @@
   </section>
 
   <p class="fine" id="status">Loading the astronomy core…</p>
-  <p class="fine">Nothing leaves your browser. A location you type is kept only in this browser's local storage, never in the address. The core runs as Python under MicroPython compiled to WebAssembly; the browser build uses double-precision floats, while the tests also run it under single precision as the clock's board would. Sunrise and sunset use the standard 90.833° zenith; the moon is a drawing of the phase only, and says nothing yet about optics.</p>
+  <p class="fine">Nothing leaves your browser. A location you type is kept only in this browser's local storage, never in the address. The core runs as Python under MicroPython compiled to WebAssembly; the browser build uses double-precision floats, while the tests also run it under single precision as the clock's board would. Sunrise and sunset use the standard 90.833° zenith; the moon is drawn from a model of one mechanism (a half shade turning inside a fixed translucent globe), so it is a picture of that idea on a screen, not a test of the optics. Moon surface map: NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720), from Lunar Reconnaissance Orbiter data; NASA does not endorse this project.</p>
 </main>
 <script type="module" src="app.js"></script>
 </body>
