@@ -1,0 +1,42 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.6 mypy==2.4.1
+      - run: ruff check .
+      - run: mypy
+      - name: Tests under CPython
+        run: python tests/run_tests.py
+      - name: Cache single-precision MicroPython
+        id: mpy
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/mpy
+          key: micropython-float32-${{ hashFiles('tools/build_micropython_float32.sh', 'tools/micropython-float32/*') }}
+      - name: Build single-precision MicroPython
+        if: steps.mpy.outputs.cache-hit != 'true'
+        run: tools/build_micropython_float32.sh "${{ runner.temp }}/mpy"
+      - name: Tests under single-precision MicroPython
+        run: ${{ runner.temp }}/mpy/micropython/ports/unix/build-float32/micropython tests/run_tests.py
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

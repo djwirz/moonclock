@@ -37,7 +37,7 @@ None targeted. This is for fun.
 
 ## 5. Success
 - Dan watches it in a dark room and either wants to build it or can say what to change.
-- Sunrise and sunset agree with the reference within a couple of minutes at mid latitudes, and the lit fraction of the moon within a couple of percentage points. These are targets to confirm in slice 1.
+- Sunrise and sunset agree with the reference within a couple of minutes at mid latitudes, and the lit fraction of the moon within a couple of percentage points. Slice 1 measured against the US Naval Observatory (rounded to the minute): sunrise and sunset within about half a minute at the sites tested, and the moon's phase angle within about 0.4 degrees, which keeps the lit fraction well inside two percentage points at quarters and new and full moon. Only those instants were checked, since the reference gives phase times, not a continuous lit fraction.
 
 **Constraints:** no deadline; free hosting; no personal data, and never a home location; the only data is astronomy and published reference values.
 
