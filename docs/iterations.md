@@ -28,4 +28,5 @@ Moon above, dial below: fixed translucent globe with a turning half shade inside
 - Light from the dial itself, or the moon alone.
 
 ## What was learned
+- Slice 4, simulator only: with the dial lit by the moon's glow, the top of the dial is well lit and the bottom nearly dark, so the hand and the two rim marks need a little light of their own to stay readable (a slider; the default is a guess). This follows from the drawing's lighting model, not from any physical test.
 - Slice 3, simulator only: the half-shade moon gets crescent and gibbous shapes right by construction, and its lit area matches the astronomy to within about 0.2% across the cycle. That is geometry. Nothing here has been learned about diffusion, bleed, edge sharpness or how the glow reads on a real wall; those need a physical test.

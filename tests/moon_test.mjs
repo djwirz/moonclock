@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { renderMoon, shade, sampleMap, RENDERERS } = await import(
+const { renderMoon, shade, sampleMap, glowAt, RENDERERS } = await import(
   pathToFileURL(path.join(root, "site", "moon.js")).href
 );
 
@@ -15,7 +15,7 @@ const flat = { width: 8, height: 4, data: new Uint8Array(32).fill(255) }; // bri
 
 function render(params, map = flat) {
   const buf = new Uint8ClampedArray(SIZE * SIZE * 4);
-  renderMoon(buf, SIZE, { glowStrength: 0, edge: 0.001, ...params }, map);
+  renderMoon(buf, SIZE, SIZE, { glowStrength: 0, edge: 0.001, ...params }, map);
   return buf;
 }
 const red = (buf, x, y) => buf[(y * SIZE + x) * 4];
@@ -80,12 +80,31 @@ for (let psi = 5; psi < 360; psi += 10) {
 {
   const glowAt = (psi, dxMoonRadii) => {
     const buf = new Uint8ClampedArray(SIZE * SIZE * 4);
-    renderMoon(buf, SIZE, { psi, glowStrength: 0.6 }, flat);
+    renderMoon(buf, SIZE, SIZE, { psi, glowStrength: 0.6 }, flat);
     return buf[(SIZE / 2 * SIZE + Math.round(SIZE / 2 + dxMoonRadii * RADIUS)) * 4];
   };
   assert.ok(glowAt(180, 1.2) > glowAt(180, 1.6), "glow falls with distance");
   assert.ok(glowAt(180, 1.2) > glowAt(60, 1.2), "full moon throws more light than a crescent");
   assert.ok(glowAt(0, 1.2) < 12, "new moon throws almost none by default");
+}
+
+// 4b. glowAt is the same light the renderer paints (inside the faded margin), and
+//     the render can put the moon anywhere in a taller picture.
+{
+  const moon = { cx: SIZE / 2, cy: SIZE / 2, radius: RADIUS };
+  assert.equal(glowAt(SIZE / 2, SIZE / 2, moon, { psi: 180 }), 0, "no wall light on the globe itself");
+  assert.ok(glowAt(SIZE / 2 + 1.5 * RADIUS, SIZE / 2, moon, { psi: 180 }) > glowAt(SIZE / 2 + 2.5 * RADIUS, SIZE / 2, moon, { psi: 180 }));
+  // Lit side gets more: waxing lights the right, mirror swaps it.
+  const right = glowAt(SIZE / 2 + 1.4 * RADIUS, SIZE / 2, moon, { psi: 90 });
+  const left = glowAt(SIZE / 2 - 1.4 * RADIUS, SIZE / 2, moon, { psi: 90 });
+  assert.ok(right > left, "waxing moon throws more light to the right");
+  assert.ok(glowAt(SIZE / 2 - 1.4 * RADIUS, SIZE / 2, moon, { psi: 90, mirror: true }) > glowAt(SIZE / 2 + 1.4 * RADIUS, SIZE / 2, moon, { psi: 90, mirror: true }));
+  const W = 120, H = 300, buf = new Uint8ClampedArray(W * H * 4);
+  renderMoon(buf, W, H, { psi: 180, cx: 60, cy: 70, radius: 36, glowStrength: 0.6 }, flat);
+  const at = (x, y) => buf[(y * W + x) * 4];
+  assert.ok(at(60, 70) > 200, "moon is drawn where asked");
+  assert.ok(at(60, 250) < 12, "far below the moon the wall is dark");
+  assert.ok(at(0, 70) < 12 && at(W - 1, 70) < 12 && at(60, 0) < 12, "glow has faded to black at the picture's edges");
 }
 
 // 5. New-moon glow is a setting, off by default and visible when on.

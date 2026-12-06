@@ -9,7 +9,7 @@
 <body>
 <main>
   <h1>moonclock</h1>
-  <p class="lede">A simulator for a wall piece: a moon that glows with the phase, above a 24-hour dial with sunrise and sunset marks. This is the skeleton: the real astronomy, a plain drawing, and the state as text.</p>
+  <p class="lede">A simulator for a wall piece: a moon that glows with the phase, above a 24-hour dial with sunrise and sunset marks, in a dark room. The astronomy is real; the picture is a screen drawing of two mechanisms.</p>
 
   <form id="controls" autocomplete="off">
     <label>Date <input id="date" type="date" required></label>
@@ -23,9 +23,22 @@
   </form>
   <p id="error" role="alert" hidden></p>
 
-  <section class="room" aria-label="The moon in a dark room">
-    <canvas id="moon" width="480" height="480" role="img" aria-label="The moon, lit to the current phase"></canvas>
+  <section class="room" aria-label="The piece in a dark room: the moon above a 24-hour dial">
+    <canvas id="scene" width="480" height="735" role="img" aria-label="The moon, lit to the current phase, above a 24-hour dial. The same information is given as text below."></canvas>
   </section>
+
+  <details id="piece-settings">
+    <summary>Piece settings</summary>
+    <p class="fine" id="dial-notes"></p>
+    <div class="settings">
+      <label>Moon size against the dial <output id="scale-out"></output>
+        <input id="scale" type="range" min="0.4" max="1.1" step="0.01" value="0.7"></label>
+      <label>Gap between moon and dial <output id="gap-out"></output>
+        <input id="gap" type="range" min="0.05" max="0.6" step="0.01" value="0.25"></label>
+      <label>Self-light of hand and marks <output id="markglow-out"></output>
+        <input id="markglow" type="range" min="0" max="1" step="0.01" value="0.45"></label>
+    </div>
+  </details>
 
   <details id="moon-settings">
     <summary>Moon settings</summary>
@@ -44,13 +57,9 @@
         <input id="newglow" type="range" min="0" max="0.5" step="0.01" value="0"></label>
       <label>Surface contrast <output id="contrast-out"></output>
         <input id="contrast" type="range" min="0" max="2" step="0.05" value="1"></label>
-      <button type="button" id="settings-reset">Reset settings</button>
     </div>
   </details>
-
-  <section class="pictures" aria-label="Dial">
-    <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="24-hour dial"></svg>
-  </section>
+  <p><button type="button" id="settings-reset">Reset all settings</button></p>
 
   <section aria-label="State as text">
     <h2>State</h2>
@@ -58,7 +67,7 @@
   </section>
 
   <p class="fine" id="status">Loading the astronomy core…</p>
-  <p class="fine">Nothing leaves your browser. A location you type is kept only in this browser's local storage, never in the address. The core runs as Python under MicroPython compiled to WebAssembly; the browser build uses double-precision floats, while the tests also run it under single precision as the clock's board would. Sunrise and sunset use the standard 90.833° zenith; the moon is drawn from a model of one mechanism (a half shade turning inside a fixed translucent globe), so it is a picture of that idea on a screen, not a test of the optics. Moon surface map: NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720), from Lunar Reconnaissance Orbiter data; NASA does not endorse this project.</p>
+  <p class="fine">Nothing leaves your browser. A location you type is kept only in this browser's local storage, never in the address. The core runs as Python under MicroPython compiled to WebAssembly; the browser build uses double-precision floats, while the tests also run it under single precision as the clock's board would. Sunrise and sunset use the standard 90.833° zenith; the moon is drawn from a model of one mechanism (a half shade turning inside a fixed translucent globe) and the dial is a flat face lit by the moon's glow, so this is a picture of ideas on a screen, not a test of optics, materials or how the piece reads in a real dark room. Moon surface map: NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720), from Lunar Reconnaissance Orbiter data; NASA does not endorse this project.</p>
 </main>
 <script type="module" src="app.js"></script>
 </body>

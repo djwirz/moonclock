@@ -2,6 +2,7 @@ name: pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
@@ -23,6 +24,7 @@ jobs:
       - run: tools/build_site.sh
       - run: node tests/site_smoke.mjs
       - run: node tests/moon_test.mjs
+      - run: node tests/dial_test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
