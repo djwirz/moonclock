@@ -29,6 +29,8 @@ jobs:
           node tests/site_smoke.mjs
           node tests/moon_test.mjs
           node tests/dial_test.mjs
+          node tests/playback_test.mjs
+          node tests/gif_test.mjs
       - name: Cache single-precision MicroPython
         id: mpy
         uses: actions/cache@v4

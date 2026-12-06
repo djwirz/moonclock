@@ -54,4 +54,13 @@ const hours = (angle) => ((angle / 360) * 24 + 12) % 24; // dial angle to clock 
   assert.equal(engine.state(t.day, t.sec, 69.65, 18.96, t.offset).kind, "polar_day");
 }
 
+// The time travel controls are in the page and the script that drives them is shipped.
+{
+  const html = await readFile(path.join(dist, "index.html"), "utf8");
+  for (const id of ["play", "speed", "back", "forward", "tod", "travel-note", "motion-note"]) {
+    assert.ok(html.includes(`id="${id}"`), `index.html has #${id}`);
+  }
+  await readFile(path.join(dist, "playback.js"), "utf8");
+}
+
 console.log("site smoke test passed");

@@ -25,6 +25,8 @@ jobs:
       - run: node tests/site_smoke.mjs
       - run: node tests/moon_test.mjs
       - run: node tests/dial_test.mjs
+      - run: node tests/playback_test.mjs
+      - run: node tests/gif_test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -37,3 +37,30 @@ summary { cursor: pointer; color: var(--muted); }
 label.check { grid-template-columns: auto 1fr; align-items: center; }
 label.check input { min-height: 0; }
 #scene { display: block; width: min(100%, 28rem); height: auto; }
+
+/* Time travel */
+#travel { margin: 0.5rem 0 0; display: grid; gap: 0.5rem; }
+.travel-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 0.5rem; align-items: end; }
+select { font: inherit; padding: 0.4rem 0.5rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; min-height: 2.75rem; }
+#play { min-width: 5.5rem; }
+#travel input[type="range"] { padding: 0; width: 100%; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+input, button { min-height: 2.75rem; }
+
+/* Phone */
+@media (max-width: 30rem) {
+  main { padding-left: 12px; padding-right: 12px; }
+  /* The piece and its time controls come first, so they stay together on screen. */
+  main { display: flex; flex-direction: column; }
+  main > * { order: 3; }
+  main > h1, main > .lede { order: 0; }
+  main > .room { order: 1; margin-top: 0.75rem; }
+  main > #travel { order: 2; }
+  #controls { grid-template-columns: 1fr 1fr; }
+  #controls label:nth-of-type(5) { grid-column: 1 / -1; }
+  .travel-row { grid-template-columns: 1fr 1.4fr 1.4fr; }
+  .travel-row label { grid-column: 1 / -1; order: 3; }
+  #scene { width: 100%; }
+  dl { grid-template-columns: 1fr; gap: 0; }
+  dt { margin-top: 0.4rem; }
+}
