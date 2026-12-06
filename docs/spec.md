@@ -93,4 +93,4 @@ Then iterate from [iterations](iterations.md), one design per PR.
 - Which surface map for the moon, under what licence? NASA's lunar maps are the first place to look (verify).
 - Is one 24-hour hand enough to read, or is a minute display wanted?
 - Hardware, later: motor-driven hand or a movement (a plain movement ignores daylight saving); how marks are moved; noise; homing; power loss; setting time and location.
-- Does the browser build of MicroPython meet the load-time target? Measure in slice 2.
+- Does the browser build of MicroPython meet the load-time target? Slice 2: the download is small (about 200 KB of WebAssembly compressed) and the core was ready in about 0.1 s from a local server. Not yet measured over a real network or on a phone; re-check after the first deploy.

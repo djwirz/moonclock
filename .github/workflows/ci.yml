@@ -15,11 +15,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: pip install ruff==0.17.6 mypy==2.4.1
       - run: ruff check .
       - run: mypy
       - name: Tests under CPython
         run: python tests/run_tests.py
+      - name: Build the site and run its smoke test
+        run: |
+          tools/build_site.sh
+          node tests/site_smoke.mjs
       - name: Cache single-precision MicroPython
         id: mpy
         uses: actions/cache@v4
