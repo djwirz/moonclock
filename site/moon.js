@@ -28,7 +28,7 @@ export const DEFAULTS = {
   glowStrength: 0.55,  // wall glow brightness, 0..1
   newMoonGlow: 0,      // faint glow kept at new moon, 0..1
   contrast: 1.0,       // surface markings: 0 flat, 1 as mapped, above 1 stronger
-  moonRadius: 0.3,     // moon radius as a fraction of the canvas width
+  moonRadius: 0.3,     // default moon radius as a fraction of the canvas width
 };
 
 const ROOM = [3, 3, 4];            // the unlit room, near black
@@ -84,50 +84,85 @@ function noise(i) {
 }
 
 /**
- * Fill an RGBA buffer (size x size) with the room, the lit moon and its light
- * on the wall.
- * @param {Uint8ClampedArray} buf  length size*size*4
- * @param {number} size  pixels per side
+ * Wall light from the moon at a point, 0..1 (before any fade at the picture's
+ * edge). Falls off with distance from the rim, favours the lit side, and is
+ * scaled by how much of the globe is lit. The dial uses this too, so the
+ * moon's light falls on the whole piece from one source.
+ * @param {number} x  pixel position
+ * @param {number} y
+ * @param {{cx:number,cy:number,radius:number}} moon  centre and radius in pixels
+ * @param {object} params  see DEFAULTS
+ */
+export function glowAt(x, y, moon, params) {
+  return wallLight(x, y, moon, wallConstants({ ...DEFAULTS, ...params }));
+}
+
+// Everything in the wall light that does not depend on the pixel, computed once
+// per picture rather than once per pixel.
+function wallConstants(p) {
+  const a = (p.psi * Math.PI) / 180;
+  return {
+    sinPsi: Math.sin(a),
+    side: p.mirror ? -1 : 1,
+    strength: p.glowStrength * Math.max((1 - Math.cos(a)) / 2, p.newMoonGlow),
+    reach: p.glowReach,
+  };
+}
+
+function wallLight(x, y, moon, k) {
+  const nx = (x - moon.cx) / moon.radius;
+  const ny = (y - moon.cy) / moon.radius;
+  const r = Math.hypot(nx, ny);
+  if (r <= 0.98) return 0;
+  const lean = 1 + 0.6 * (nx / r) * k.side * k.sinPsi; // favours the lit side
+  return (k.strength * lean * Math.exp(-(r - 1) / k.reach)) / (1 + 0.15 * (r - 1));
+}
+
+/**
+ * Fill an RGBA buffer (width x height) with the room, the lit moon and its
+ * light on the wall. The moon sits at params.cx, params.cy with params.radius
+ * pixels; by default it is centred with radius moonRadius * width.
+ * @param {Uint8ClampedArray} buf  length width*height*4
+ * @param {number} width
+ * @param {number} height
  * @param {object} params  see DEFAULTS
  * @param {{width:number,height:number,data:Uint8Array}} map  grey surface map
  */
-export function renderMoon(buf, size, params, map) {
+export function renderMoon(buf, width, height, params, map) {
   const p = { ...DEFAULTS, ...params };
-  const c = size / 2;
-  const radius = p.moonRadius * size;
-  const a = (p.psi * Math.PI) / 180;
-  const sinPsi = Math.sin(a);
+  const moon = {
+    cx: p.cx ?? width / 2,
+    cy: p.cy ?? height / 2,
+    radius: p.radius ?? p.moonRadius * width,
+  };
   const side = p.mirror ? -1 : 1; // which side is lit while waxing
-  const litArea = (1 - Math.cos(a)) / 2;
-  const wallLight = p.glowStrength * Math.max(litArea, p.newMoonGlow);
+  const k = wallConstants(p);
+  const fadeX = 0.16 * width;
+  const fadeY = 0.16 * height;
 
-  for (let py = 0; py < size; py++) {
-    for (let px = 0; px < size; px++) {
-      const i = py * size + px;
-      const nx = (px + 0.5 - c) / radius;
-      const ny = (py + 0.5 - c) / radius;
+  for (let py = 0; py < height; py++) {
+    for (let px = 0; px < width; px++) {
+      const i = py * width + px;
+      const nx = (px + 0.5 - moon.cx) / moon.radius;
+      const ny = (py + 0.5 - moon.cy) / moon.radius;
       const r = Math.hypot(nx, ny);
-      let level; // 0..1 lamp light reaching the eye at this pixel
-      let tint = 1;
-      // The wall: glow falls off with distance from the rim and favours the lit side.
       let wall = 0;
       if (r > 0.98) {
-        const dir = r > 0 ? (nx / r) * side * sinPsi : 0; // -1 .. 1 toward the lit side
-        const lean = 1 + 0.6 * dir;
-        wall = wallLight * lean * Math.exp(-(r - 1) / p.glowReach) / (1 + 0.15 * (r - 1));
-        // Fade to the room's black before the picture's edge, so it has no visible border.
-        const edgeDist = Math.hypot(px + 0.5 - c, py + 0.5 - c) / size; // radial, so no square shows
-        wall *= 1 - smoothstep(0.32, 0.5, edgeDist);
+        wall = wallLight(px + 0.5, py + 0.5, moon, k);
+        // Fade to the room's black toward the picture's edges, so it has no visible border.
+        const ex = Math.min(px + 0.5, width - px - 0.5);
+        const ey = Math.min(py + 0.5, height - py - 0.5);
+        wall *= smoothstep(0, fadeX, ex) * smoothstep(0, fadeY, ey);
       }
+      let level; // 0..1 lamp light reaching the eye at this pixel
       if (r < 1.02) {
         const z = Math.sqrt(Math.max(0, 1 - r * r));
         const lit = Math.max(shade(nx * side, z, p.psi, p.edge), p.newMoonGlow * 0.5);
         const lon = Math.atan2(nx, z);
         const lat = Math.asin(Math.max(-1, Math.min(1, -ny)));
         const grey = map ? sampleMap(map, lon, lat) : 0.8;
-        tint = surfaceTone(grey, p.contrast);
-        level = lit * tint;
-        const cover = Math.min(1, Math.max(0, (1 - r) * radius + 0.5)); // anti-aliased rim
+        level = lit * surfaceTone(grey, p.contrast);
+        const cover = Math.min(1, Math.max(0, (1 - r) * moon.radius + 0.5)); // anti-aliased rim
         level = level * cover + wall * (1 - cover);
       } else {
         level = wall;

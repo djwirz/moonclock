@@ -1,6 +1,8 @@
 import { loadEngine } from "./engine.js";
-import { drawDial, formatHour, hourOfAngle } from "./draw.js";
-import { DEFAULTS, RENDERERS } from "./moon.js";
+import { DIAL_RENDERERS, dialGeometry, drawDial } from "./dial.js";
+import { formatHour, hourOfAngle } from "./draw.js";
+import { DEFAULTS, RENDERERS, glowAt } from "./moon.js";
+import { LAYOUT_DEFAULTS, SCENE_WIDTH, layout } from "./scene.js";
 import { checkZone, localFields, zonedToCore } from "./tz.js";
 
 const GREENWICH = { lat: "51.48", lon: "0.00", zone: "Europe/London" };
@@ -9,11 +11,14 @@ const $ = (id) => document.getElementById(id);
 
 let engine = null;
 let moonMap = null;      // grey surface map, once loaded
-let lastState = null;    // latest clock state, so settings can redraw the moon
+let lastState = null;    // latest clock state, so settings can redraw the scene
 let lastLat = 0;
 let frame = 0;
+let moonCache = { key: "", image: null }; // the moon and its glow, redrawn only when they change
 
 const renderer = RENDERERS[0];
+const dialRenderer = DIAL_RENDERERS[0];
+const PIECE_DEFAULTS = { ...LAYOUT_DEFAULTS, markGlow: 0.45 };
 const SETTINGS = [
   // input id, parameter, output id, decimals
   ["edge", "edge", "edge-out", 3],
@@ -22,30 +27,61 @@ const SETTINGS = [
   ["newglow", "newMoonGlow", "newglow-out", 2],
   ["contrast", "contrast", "contrast-out", 2],
 ];
+const PIECE = [
+  ["scale", "moonScale", "scale-out", 2],
+  ["gap", "gap", "gap-out", 2],
+  ["markglow", "markGlow", "markglow-out", 2],
+];
 
-function moonParams() {
-  const p = { ...DEFAULTS, mirror: lastLat < 0 };
-  for (const [id, key] of SETTINGS) p[key] = Number($(id).value);
-  p.psi = $("phase-own").checked ? Number($("phase").value) : lastState.phase_angle;
+function pieceParams() {
+  const p = { ...PIECE_DEFAULTS };
+  for (const [id, key] of PIECE) p[key] = Number($(id).value);
   return p;
 }
 
-function drawMoonNow() {
+function moonParams(L) {
+  const p = { ...DEFAULTS, mirror: lastLat < 0 };
+  for (const [id, key] of SETTINGS) p[key] = Number($(id).value);
+  p.psi = $("phase-own").checked ? Number($("phase").value) : lastState.phase_angle;
+  p.cx = L.moon.cx;
+  p.cy = L.moon.cy;
+  p.radius = L.moon.radius;
+  return p;
+}
+
+function drawSceneNow() {
   frame = 0;
   if (!lastState) return;
-  const canvas = $("moon");
+  const canvas = $("scene");
+  const piece = pieceParams();
+  const L = layout(SCENE_WIDTH, piece);
+  if (canvas.height !== L.height) canvas.height = L.height;
   const ctx = canvas.getContext("2d");
-  const image = ctx.createImageData(canvas.width, canvas.height);
+  const mp = moonParams(L);
+
+  // The moon and the glow on the wall: only when something about them changed.
+  const key = JSON.stringify([mp, L.width, L.height, Boolean(moonMap)]);
   const t0 = performance.now();
-  renderer.render(image.data, canvas.width, moonParams(), moonMap);
-  ctx.putImageData(image, 0, 0);
-  $("moon").dataset.renderMs = (performance.now() - t0).toFixed(1);
-  for (const [id, , out, d] of SETTINGS) $(out).textContent = Number($(id).value).toFixed(d);
+  if (key !== moonCache.key) {
+    const image = ctx.createImageData(L.width, L.height);
+    renderer.render(image.data, L.width, L.height, mp, moonMap);
+    moonCache = { key, image };
+    canvas.dataset.moonMs = (performance.now() - t0).toFixed(1);
+  }
+  ctx.putImageData(moonCache.image, 0, 0);
+
+  // The dial, lit by that same glow, redrawn on every change.
+  const t1 = performance.now();
+  const geo = dialGeometry(lastState, L.dial.cx, L.dial.cy, L.dial.radius);
+  drawDial(ctx, geo, { light: (x, y) => glowAt(x, y, L.moon, mp), markGlow: piece.markGlow });
+  canvas.dataset.dialMs = (performance.now() - t1).toFixed(1);
+
+  for (const [id, , out, d] of [...SETTINGS, ...PIECE]) $(out).textContent = Number($(id).value).toFixed(d);
   $("phase-out").textContent = `${Number($("phase").value).toFixed(0)}°`;
 }
 
-function drawMoon() {
-  if (!frame) frame = requestAnimationFrame(drawMoonNow); // coalesce slider drags
+function drawScene() {
+  if (!frame) frame = requestAnimationFrame(drawSceneNow); // coalesce slider drags
 }
 
 async function loadMoonMap() {
@@ -148,10 +184,9 @@ function update() {
     const st = engine.state(t.day, t.sec, i.lat, i.lon, t.offset);
     showError("");
     saveLocation({ lat: $("lat").value, lon: $("lon").value, zone: i.zone });
-    drawDial($("dial"), st);
     lastState = st;
     lastLat = i.lat;
-    drawMoon();
+    drawScene();
     const dl = $("state");
     dl.replaceChildren();
     const sign = t.offset < 0 ? "-" : "+";
@@ -192,15 +227,17 @@ async function main() {
   $("reset").addEventListener("click", () => { setLocation(GREENWICH); setNow(); update(); });
 
   $("mechanism").textContent = `${renderer.name}. ${renderer.mechanism} It idealises: ${renderer.idealises}`;
-  for (const [id] of SETTINGS) $(id).addEventListener("input", drawMoon);
-  $("phase").addEventListener("input", () => { $("phase-own").checked = true; drawMoon(); });
-  $("phase-own").addEventListener("input", drawMoon);
+  $("dial-notes").textContent = `${dialRenderer.name}. ${dialRenderer.mechanism} It idealises: ${dialRenderer.idealises}`;
+  for (const [id] of [...SETTINGS, ...PIECE]) $(id).addEventListener("input", drawScene);
+  $("phase").addEventListener("input", () => { $("phase-own").checked = true; drawScene(); });
+  $("phase-own").addEventListener("input", drawScene);
   $("settings-reset").addEventListener("click", () => {
     for (const [id, key] of SETTINGS) $(id).value = DEFAULTS[key];
+    for (const [id, key] of PIECE) $(id).value = PIECE_DEFAULTS[key];
     $("phase-own").checked = false;
-    drawMoon();
+    drawScene();
   });
-  loadMoonMap().then((m) => { moonMap = m; drawMoon(); }).catch((err) => {
+  loadMoonMap().then((m) => { moonMap = m; drawScene(); }).catch((err) => {
     console.error(err); // the moon still draws, without surface markings
   });
 

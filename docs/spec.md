@@ -89,8 +89,8 @@ Then iterate from [iterations](iterations.md), one design per PR.
 
 ## 9. Open questions
 - Does the moon keep a faint glow at new moon? Slice 3 makes it a setting, off by default, so it can be judged by looking.
-- How big is the moon against the dial, and how far apart are the two parts?
+- How big is the moon against the dial, and how far apart are the two parts? Slice 4 draws them as one piece with both as sliders (defaults: moon radius 0.7 of the dial's, a quarter of the dial's radius apart). The defaults are a starting guess, to be judged by looking in a dark room.
 - Surface map: settled in slice 3. NASA SVS 4720 (CGI Moon Kit, LRO data), downsampled to a 1024 by 512 greyscale image. NASA's media guidelines say texture maps like this are generally not subject to copyright in the US and ask for NASA to be acknowledged; the page and README do.
-- Is one 24-hour hand enough to read, or is a minute display wanted?
+- Is one 24-hour hand enough to read, or is a minute display wanted? Slice 4 has one hand, hourly ticks and numerals at 0, 6, 12 and 18, with the time also as text. Not yet judged.
 - Hardware, later: motor-driven hand or a movement (a plain movement ignores daylight saving); how marks are moved; noise; homing; power loss; setting time and location.
 - Does the browser build of MicroPython meet the load-time target? Slice 2: the download is small (about 200 KB of WebAssembly compressed) and the core was ready in about 0.1 s from a local server. Not yet measured over a real network or on a phone; re-check after the first deploy.
