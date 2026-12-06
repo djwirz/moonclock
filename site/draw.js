@@ -60,25 +60,3 @@ export function drawDial(svg, st) {
       st.kind === "polar_day" ? "sun does not set" : "sun does not rise");
   }
 }
-
-/**
- * A flat disc shaded by phase angle: lit on the right while waxing, as seen
- * from the northern hemisphere, mirrored in the south. A drawing of the phase
- * only; no glow, no surface, no mechanism (slice 3).
- */
-export function drawMoon(svg, st, latitude) {
-  svg.replaceChildren();
-  const cx = 60, cy = 60, r = 50;
-  el("circle", { cx, cy, r, class: "moon-dark" }, svg);
-  let psi = st.phase_angle;
-  const waxing = psi < 180;
-  if (!waxing) psi = 360 - psi;
-  const rx = r * Math.abs(Math.cos((psi * Math.PI) / 180));
-  const gibbous = psi > 90;
-  if (st.lit > 0.002) {
-    const d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} ` +
-      `A ${rx} ${r} 0 0 ${gibbous ? 1 : 0} ${cx} ${cy - r} Z`;
-    const mirror = waxing === (latitude >= 0) ? "" : `translate(${2 * cx} 0) scale(-1 1)`;
-    el("path", { d, class: "moon-lit", transform: mirror }, svg);
-  }
-}

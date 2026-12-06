@@ -1,5 +1,6 @@
 import { loadEngine } from "./engine.js";
-import { drawDial, drawMoon, formatHour, hourOfAngle } from "./draw.js";
+import { drawDial, formatHour, hourOfAngle } from "./draw.js";
+import { DEFAULTS, RENDERERS } from "./moon.js";
 import { checkZone, localFields, zonedToCore } from "./tz.js";
 
 const GREENWICH = { lat: "51.48", lon: "0.00", zone: "Europe/London" };
@@ -7,6 +8,59 @@ const STORAGE_KEY = "moonclock.location";
 const $ = (id) => document.getElementById(id);
 
 let engine = null;
+let moonMap = null;      // grey surface map, once loaded
+let lastState = null;    // latest clock state, so settings can redraw the moon
+let lastLat = 0;
+let frame = 0;
+
+const renderer = RENDERERS[0];
+const SETTINGS = [
+  // input id, parameter, output id, decimals
+  ["edge", "edge", "edge-out", 3],
+  ["reach", "glowReach", "reach-out", 2],
+  ["strength", "glowStrength", "strength-out", 2],
+  ["newglow", "newMoonGlow", "newglow-out", 2],
+  ["contrast", "contrast", "contrast-out", 2],
+];
+
+function moonParams() {
+  const p = { ...DEFAULTS, mirror: lastLat < 0 };
+  for (const [id, key] of SETTINGS) p[key] = Number($(id).value);
+  p.psi = $("phase-own").checked ? Number($("phase").value) : lastState.phase_angle;
+  return p;
+}
+
+function drawMoonNow() {
+  frame = 0;
+  if (!lastState) return;
+  const canvas = $("moon");
+  const ctx = canvas.getContext("2d");
+  const image = ctx.createImageData(canvas.width, canvas.height);
+  const t0 = performance.now();
+  renderer.render(image.data, canvas.width, moonParams(), moonMap);
+  ctx.putImageData(image, 0, 0);
+  $("moon").dataset.renderMs = (performance.now() - t0).toFixed(1);
+  for (const [id, , out, d] of SETTINGS) $(out).textContent = Number($(id).value).toFixed(d);
+  $("phase-out").textContent = `${Number($("phase").value).toFixed(0)}°`;
+}
+
+function drawMoon() {
+  if (!frame) frame = requestAnimationFrame(drawMoonNow); // coalesce slider drags
+}
+
+async function loadMoonMap() {
+  const response = await fetch(new URL("moon-map.jpg", import.meta.url));
+  const bitmap = await createImageBitmap(await response.blob());
+  const c = document.createElement("canvas");
+  c.width = bitmap.width;
+  c.height = bitmap.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(bitmap, 0, 0);
+  const rgba = ctx.getImageData(0, 0, c.width, c.height).data;
+  const data = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4]; // greyscale: red is enough
+  return { width: c.width, height: c.height, data };
+}
 
 function showError(message) {
   const box = $("error");
@@ -95,7 +149,9 @@ function update() {
     showError("");
     saveLocation({ lat: $("lat").value, lon: $("lon").value, zone: i.zone });
     drawDial($("dial"), st);
-    drawMoon($("moon"), st, i.lat);
+    lastState = st;
+    lastLat = i.lat;
+    drawMoon();
     const dl = $("state");
     dl.replaceChildren();
     const sign = t.offset < 0 ? "-" : "+";
@@ -134,6 +190,19 @@ async function main() {
   for (const id of ["date", "time", "lat", "lon", "zone"]) $(id).addEventListener("input", update);
   $("now").addEventListener("click", () => { setNow(); update(); });
   $("reset").addEventListener("click", () => { setLocation(GREENWICH); setNow(); update(); });
+
+  $("mechanism").textContent = `${renderer.name}. ${renderer.mechanism} It idealises: ${renderer.idealises}`;
+  for (const [id] of SETTINGS) $(id).addEventListener("input", drawMoon);
+  $("phase").addEventListener("input", () => { $("phase-own").checked = true; drawMoon(); });
+  $("phase-own").addEventListener("input", drawMoon);
+  $("settings-reset").addEventListener("click", () => {
+    for (const [id, key] of SETTINGS) $(id).value = DEFAULTS[key];
+    $("phase-own").checked = false;
+    drawMoon();
+  });
+  loadMoonMap().then((m) => { moonMap = m; drawMoon(); }).catch((err) => {
+    console.error(err); // the moon still draws, without surface markings
+  });
 
   const start = performance.now();
   const base = import.meta.url;

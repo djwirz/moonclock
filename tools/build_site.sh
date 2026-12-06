@@ -25,7 +25,7 @@ mkdir -p "$OUT/vendor" "$OUT/py/moonclock_core"
 cp package/micropython.mjs package/micropython.wasm "$OUT/vendor/"
 cp package/README.md "$OUT/vendor/MICROPYTHON-README.md"
 cp "$ROOT"/site/index.html "$ROOT"/site/app.js "$ROOT"/site/engine.js "$ROOT"/site/tz.js \
-   "$ROOT"/site/draw.js "$ROOT"/site/style.css "$OUT/"
+   "$ROOT"/site/draw.js "$ROOT"/site/moon.js "$ROOT"/site/style.css "$ROOT"/site/moon-map.jpg "$OUT/"
 cp "$ROOT/site/bridge.py" "$OUT/py/"
 cp "$ROOT"/moonclock_core/*.py "$OUT/py/moonclock_core/"
 (cd "$OUT/py" && ls bridge.py moonclock_core/*.py | node -e '

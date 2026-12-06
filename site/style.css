@@ -24,10 +24,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--sunrise); outline-offset: 2px; }
 #error { color: var(--err); margin: 0.75rem 0 0; }
 .pictures { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
-#moon { width: 9rem; height: 9rem; }
 #dial { width: min(100%, 22rem); height: auto; }
-.moon-dark { fill: var(--dark); stroke: var(--line); }
-.moon-lit { fill: var(--lit); }
 .dial-face { fill: none; stroke: var(--line); stroke-width: 2; }
 .tick { stroke: var(--muted); stroke-width: 1; }
 .tick.major { stroke: var(--fg); stroke-width: 2; }
@@ -41,3 +38,13 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; ma
 dt { color: var(--muted); }
 dd { margin: 0; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The moon is always drawn in a dark room, whatever the page theme. */
+.room { background: #030304; border-radius: 6px; margin: 1.5rem 0 0.5rem; display: flex; justify-content: center; }
+#moon { display: block; width: min(100%, 30rem); height: auto; aspect-ratio: 1; }
+details { margin: 0.5rem 0 0; }
+summary { cursor: pointer; color: var(--muted); }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem 1rem; margin-top: 0.5rem; align-items: end; }
+.settings input[type="range"] { padding: 0; width: 100%; }
+label.check { grid-template-columns: auto 1fr; align-items: center; }
+label.check input { min-height: 0; }
