@@ -1,0 +1,2302 @@
+{
+ "source": "US Naval Observatory, aa.usno.navy.mil/api (rstt/oneday, moon/phases/date)",
+ "retrieved": "2026-12-06",
+ "note": "Times are to the minute, so expect about +-30 s of rounding.",
+ "rise_set": [
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2024-03-20",
+   "rise_local": 21720,
+   "set_local": 65640,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2024-06-21",
+   "rise_local": 13380,
+   "set_local": 73260,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2024-09-22",
+   "rise_local": 20820,
+   "set_local": 64620,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2024-12-21",
+   "rise_local": 28980,
+   "set_local": 57180,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2026-01-15",
+   "rise_local": 28740,
+   "set_local": 58800,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2026-03-20",
+   "rise_local": 21780,
+   "set_local": 65580,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2026-06-21",
+   "rise_local": 13380,
+   "set_local": 73260,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2026-09-23",
+   "rise_local": 20880,
+   "set_local": 64560,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2026-12-06",
+   "rise_local": 28200,
+   "set_local": 57120,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2026-12-21",
+   "rise_local": 28980,
+   "set_local": 57180,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2030-05-10",
+   "rise_local": 15360,
+   "set_local": 70680,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Greenwich",
+   "lat": 51.48,
+   "lon": 0.0,
+   "tz": 0,
+   "date": "2035-11-02",
+   "rise_local": 24900,
+   "set_local": 59520,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2024-03-20",
+   "rise_local": 21480,
+   "set_local": 65160,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2024-06-21",
+   "rise_local": 25200,
+   "set_local": 60840,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2024-09-22",
+   "rise_local": 20700,
+   "set_local": 64320,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2024-12-21",
+   "rise_local": 16860,
+   "set_local": 68760,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2026-01-15",
+   "rise_local": 17940,
+   "set_local": 68940,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2026-03-20",
+   "rise_local": 21480,
+   "set_local": 65220,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2026-06-21",
+   "rise_local": 25200,
+   "set_local": 60840,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2026-09-23",
+   "rise_local": 20640,
+   "set_local": 64320,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2026-12-06",
+   "rise_local": 16620,
+   "set_local": 68100,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2026-12-21",
+   "rise_local": 16860,
+   "set_local": 68700,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2030-05-10",
+   "rise_local": 23760,
+   "set_local": 61620,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21,
+   "tz": 10,
+   "date": "2035-11-02",
+   "rise_local": 17640,
+   "set_local": 66240,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2024-03-20",
+   "rise_local": 22680,
+   "set_local": 66240,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2024-06-21",
+   "rise_local": 22320,
+   "set_local": 65940,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2024-09-22",
+   "rise_local": 21780,
+   "set_local": 65400,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2024-12-21",
+   "rise_local": 22080,
+   "set_local": 65760,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2026-01-15",
+   "rise_local": 22740,
+   "set_local": 66420,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2026-03-20",
+   "rise_local": 22680,
+   "set_local": 66300,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2026-06-21",
+   "rise_local": 22320,
+   "set_local": 65940,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2026-09-23",
+   "rise_local": 21780,
+   "set_local": 65340,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2026-12-06",
+   "rise_local": 21660,
+   "set_local": 65340,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2026-12-21",
+   "rise_local": 22080,
+   "set_local": 65760,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2030-05-10",
+   "rise_local": 22020,
+   "set_local": 65640,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Quito",
+   "lat": -0.18,
+   "lon": -78.47,
+   "tz": -5,
+   "date": "2035-11-02",
+   "rise_local": 21240,
+   "set_local": 64860,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2024-03-20",
+   "rise_local": 26820,
+   "set_local": 71100,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2024-06-21",
+   "rise_local": 10500,
+   "set_local": 240,
+   "raw_sun_keys": [
+    "Object continuously above the Twilight Limit",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2024-09-22",
+   "rise_local": 25920,
+   "set_local": 70020,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2024-12-21",
+   "rise_local": 40980,
+   "set_local": 55800,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2026-01-15",
+   "rise_local": 39300,
+   "set_local": 58800,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2026-03-20",
+   "rise_local": 26940,
+   "set_local": 70980,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2026-06-21",
+   "rise_local": 10500,
+   "set_local": 240,
+   "raw_sun_keys": [
+    "Object continuously above the Twilight Limit",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2026-09-23",
+   "rise_local": 26040,
+   "set_local": 69900,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2026-12-06",
+   "rise_local": 39540,
+   "set_local": 56280,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2026-12-21",
+   "rise_local": 40920,
+   "set_local": 55740,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2030-05-10",
+   "rise_local": 16140,
+   "set_local": 80460,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Reykjavik",
+   "lat": 64.15,
+   "lon": -21.94,
+   "tz": 0,
+   "date": "2035-11-02",
+   "rise_local": 33240,
+   "set_local": 61680,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2024-03-20",
+   "rise_local": 20520,
+   "set_local": 64980,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2024-06-21",
+   "rise_local": null,
+   "set_local": null,
+   "raw_sun_keys": [
+    "Lower Transit",
+    "Object continuously above the Horizon",
+    "Object continuously above the Twilight Limit",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2024-09-22",
+   "rise_local": 19560,
+   "set_local": 63900,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2024-12-21",
+   "rise_local": null,
+   "set_local": null,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Object continuously below the Horizon"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2026-01-15",
+   "rise_local": 41340,
+   "set_local": 44340,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2026-03-20",
+   "rise_local": 20640,
+   "set_local": 64860,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2026-06-21",
+   "rise_local": null,
+   "set_local": null,
+   "raw_sun_keys": [
+    "Lower Transit",
+    "Object continuously above the Horizon",
+    "Object continuously above the Twilight Limit",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2026-09-23",
+   "rise_local": 19680,
+   "set_local": 63780,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2026-12-06",
+   "rise_local": null,
+   "set_local": null,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Object continuously below the Horizon"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2026-12-21",
+   "rise_local": null,
+   "set_local": null,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Object continuously below the Horizon"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2030-05-10",
+   "rise_local": 5100,
+   "set_local": 79320,
+   "raw_sun_keys": [
+    "Object continuously above the Twilight Limit",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  },
+  {
+   "site": "Tromso",
+   "lat": 69.65,
+   "lon": 18.96,
+   "tz": 1,
+   "date": "2035-11-02",
+   "rise_local": 29640,
+   "set_local": 52800,
+   "raw_sun_keys": [
+    "Begin Civil Twilight",
+    "End Civil Twilight",
+    "Rise",
+    "Set",
+    "Upper Transit"
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 1,
+   "day": 6,
+   "utc_seconds": 65640
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 1,
+   "day": 14,
+   "utc_seconds": 48840
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 1,
+   "day": 21,
+   "utc_seconds": 16800
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 1,
+   "day": 28,
+   "utc_seconds": 28620
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 2,
+   "day": 5,
+   "utc_seconds": 46980
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 2,
+   "day": 12,
+   "utc_seconds": 84060
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 2,
+   "day": 19,
+   "utc_seconds": 59220
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 2,
+   "day": 27,
+   "utc_seconds": 14040
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 3,
+   "day": 6,
+   "utc_seconds": 19020
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 3,
+   "day": 13,
+   "utc_seconds": 25140
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 3,
+   "day": 20,
+   "utc_seconds": 17040
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 3,
+   "day": 28,
+   "utc_seconds": 1260
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 4,
+   "day": 4,
+   "utc_seconds": 65520
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 4,
+   "day": 11,
+   "utc_seconds": 48600
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 4,
+   "day": 18,
+   "utc_seconds": 63720
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 4,
+   "day": 26,
+   "utc_seconds": 70200
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 5,
+   "day": 4,
+   "utc_seconds": 15120
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 5,
+   "day": 10,
+   "utc_seconds": 72060
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 5,
+   "day": 18,
+   "utc_seconds": 27240
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 5,
+   "day": 26,
+   "utc_seconds": 42900
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 6,
+   "day": 2,
+   "utc_seconds": 44040
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 6,
+   "day": 9,
+   "utc_seconds": 12540
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 6,
+   "day": 16,
+   "utc_seconds": 80820
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 6,
+   "day": 25,
+   "utc_seconds": 3600
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 7,
+   "day": 1,
+   "utc_seconds": 69600
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 7,
+   "day": 8,
+   "utc_seconds": 46380
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 7,
+   "day": 16,
+   "utc_seconds": 50100
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 7,
+   "day": 24,
+   "utc_seconds": 39720
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 7,
+   "day": 31,
+   "utc_seconds": 8700
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 8,
+   "day": 7,
+   "utc_seconds": 3720
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 8,
+   "day": 15,
+   "utc_seconds": 18780
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 8,
+   "day": 22,
+   "utc_seconds": 67860
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 8,
+   "day": 29,
+   "utc_seconds": 37140
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 9,
+   "day": 5,
+   "utc_seconds": 59220
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 9,
+   "day": 13,
+   "utc_seconds": 70620
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 9,
+   "day": 21,
+   "utc_seconds": 5280
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 9,
+   "day": 27,
+   "utc_seconds": 71580
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 10,
+   "day": 5,
+   "utc_seconds": 39540
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 10,
+   "day": 13,
+   "utc_seconds": 31980
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 10,
+   "day": 20,
+   "utc_seconds": 28740
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 10,
+   "day": 27,
+   "utc_seconds": 28680
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 11,
+   "day": 4,
+   "utc_seconds": 26820
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 11,
+   "day": 11,
+   "utc_seconds": 76500
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 11,
+   "day": 18,
+   "utc_seconds": 55440
+  },
+  {
+   "phase": "New Moon",
+   "year": 2000,
+   "month": 11,
+   "day": 25,
+   "utc_seconds": 83460
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2000,
+   "month": 12,
+   "day": 4,
+   "utc_seconds": 14100
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2000,
+   "month": 12,
+   "day": 11,
+   "utc_seconds": 32580
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2000,
+   "month": 12,
+   "day": 18,
+   "utc_seconds": 2460
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 1,
+   "day": 5,
+   "utc_seconds": 14280
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 1,
+   "day": 11,
+   "utc_seconds": 71040
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 1,
+   "day": 18,
+   "utc_seconds": 85500
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 1,
+   "day": 27,
+   "utc_seconds": 16680
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 2,
+   "day": 3,
+   "utc_seconds": 50160
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 2,
+   "day": 10,
+   "utc_seconds": 26400
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 2,
+   "day": 17,
+   "utc_seconds": 73860
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 2,
+   "day": 25,
+   "utc_seconds": 73560
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 3,
+   "day": 4,
+   "utc_seconds": 78780
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 3,
+   "day": 11,
+   "utc_seconds": 71460
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 3,
+   "day": 19,
+   "utc_seconds": 62820
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 3,
+   "day": 27,
+   "utc_seconds": 34020
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 4,
+   "day": 3,
+   "utc_seconds": 16620
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 4,
+   "day": 10,
+   "utc_seconds": 34500
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 4,
+   "day": 18,
+   "utc_seconds": 45060
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 4,
+   "day": 25,
+   "utc_seconds": 71820
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 5,
+   "day": 2,
+   "utc_seconds": 40440
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 5,
+   "day": 10,
+   "utc_seconds": 1680
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 5,
+   "day": 18,
+   "utc_seconds": 16440
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 5,
+   "day": 25,
+   "utc_seconds": 15900
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 5,
+   "day": 31,
+   "utc_seconds": 68280
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 6,
+   "day": 8,
+   "utc_seconds": 57360
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 6,
+   "day": 16,
+   "utc_seconds": 62640
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 6,
+   "day": 23,
+   "utc_seconds": 41520
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 6,
+   "day": 30,
+   "utc_seconds": 17580
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 7,
+   "day": 8,
+   "utc_seconds": 26040
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 7,
+   "day": 16,
+   "utc_seconds": 11880
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 7,
+   "day": 22,
+   "utc_seconds": 65700
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 7,
+   "day": 29,
+   "utc_seconds": 63780
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 8,
+   "day": 6,
+   "utc_seconds": 78660
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 8,
+   "day": 14,
+   "utc_seconds": 39360
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 8,
+   "day": 21,
+   "utc_seconds": 6300
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 8,
+   "day": 28,
+   "utc_seconds": 34500
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 9,
+   "day": 5,
+   "utc_seconds": 41760
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 9,
+   "day": 12,
+   "utc_seconds": 61680
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 9,
+   "day": 19,
+   "utc_seconds": 40380
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 9,
+   "day": 27,
+   "utc_seconds": 14100
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 10,
+   "day": 5,
+   "utc_seconds": 2040
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 10,
+   "day": 11,
+   "utc_seconds": 82920
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 10,
+   "day": 18,
+   "utc_seconds": 85080
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 10,
+   "day": 26,
+   "utc_seconds": 85200
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 11,
+   "day": 3,
+   "utc_seconds": 46200
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 11,
+   "day": 10,
+   "utc_seconds": 21420
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 11,
+   "day": 17,
+   "utc_seconds": 54960
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2013,
+   "month": 11,
+   "day": 25,
+   "utc_seconds": 70080
+  },
+  {
+   "phase": "New Moon",
+   "year": 2013,
+   "month": 12,
+   "day": 3,
+   "utc_seconds": 1320
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2013,
+   "month": 12,
+   "day": 9,
+   "utc_seconds": 54720
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2013,
+   "month": 12,
+   "day": 17,
+   "utc_seconds": 34080
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 1,
+   "day": 3,
+   "utc_seconds": 36180
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 1,
+   "day": 10,
+   "utc_seconds": 56880
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 1,
+   "day": 18,
+   "utc_seconds": 71520
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 1,
+   "day": 26,
+   "utc_seconds": 17220
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 2,
+   "day": 1,
+   "utc_seconds": 79740
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 2,
+   "day": 9,
+   "utc_seconds": 45780
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 2,
+   "day": 17,
+   "utc_seconds": 43260
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 2,
+   "day": 24,
+   "utc_seconds": 44820
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 3,
+   "day": 3,
+   "utc_seconds": 41880
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 3,
+   "day": 11,
+   "utc_seconds": 34680
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 3,
+   "day": 19,
+   "utc_seconds": 4980
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 3,
+   "day": 25,
+   "utc_seconds": 69480
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 4,
+   "day": 2,
+   "utc_seconds": 7920
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 4,
+   "day": 10,
+   "utc_seconds": 17460
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 4,
+   "day": 17,
+   "utc_seconds": 42720
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 4,
+   "day": 24,
+   "utc_seconds": 9120
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 5,
+   "day": 1,
+   "utc_seconds": 62580
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 5,
+   "day": 9,
+   "utc_seconds": 76200
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 5,
+   "day": 16,
+   "utc_seconds": 72060
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 5,
+   "day": 23,
+   "utc_seconds": 40260
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 5,
+   "day": 31,
+   "utc_seconds": 31500
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 6,
+   "day": 8,
+   "utc_seconds": 36000
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 6,
+   "day": 15,
+   "utc_seconds": 10440
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 6,
+   "day": 21,
+   "utc_seconds": 78900
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 6,
+   "day": 29,
+   "utc_seconds": 86160
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 7,
+   "day": 7,
+   "utc_seconds": 70140
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 7,
+   "day": 14,
+   "utc_seconds": 34980
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 7,
+   "day": 21,
+   "utc_seconds": 39900
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 7,
+   "day": 29,
+   "utc_seconds": 52560
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 8,
+   "day": 6,
+   "utc_seconds": 8460
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 8,
+   "day": 12,
+   "utc_seconds": 63420
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 8,
+   "day": 20,
+   "utc_seconds": 9960
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 8,
+   "day": 28,
+   "utc_seconds": 15480
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 9,
+   "day": 4,
+   "utc_seconds": 28260
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 9,
+   "day": 11,
+   "utc_seconds": 12420
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 9,
+   "day": 18,
+   "utc_seconds": 74640
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 9,
+   "day": 26,
+   "utc_seconds": 60540
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 10,
+   "day": 3,
+   "utc_seconds": 48300
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 10,
+   "day": 10,
+   "utc_seconds": 57000
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 10,
+   "day": 18,
+   "utc_seconds": 58320
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 10,
+   "day": 26,
+   "utc_seconds": 15120
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 11,
+   "day": 1,
+   "utc_seconds": 73680
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 11,
+   "day": 9,
+   "utc_seconds": 25320
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 11,
+   "day": 17,
+   "utc_seconds": 42480
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2026,
+   "month": 11,
+   "day": 24,
+   "utc_seconds": 53580
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2026,
+   "month": 12,
+   "day": 1,
+   "utc_seconds": 22080
+  },
+  {
+   "phase": "New Moon",
+   "year": 2026,
+   "month": 12,
+   "day": 9,
+   "utc_seconds": 3120
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2026,
+   "month": 12,
+   "day": 17,
+   "utc_seconds": 20520
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 1,
+   "day": 5,
+   "utc_seconds": 49260
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 1,
+   "day": 13,
+   "utc_seconds": 45240
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 1,
+   "day": 21,
+   "utc_seconds": 14400
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 1,
+   "day": 27,
+   "utc_seconds": 79200
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 2,
+   "day": 4,
+   "utc_seconds": 21120
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 2,
+   "day": 12,
+   "utc_seconds": 34200
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 2,
+   "day": 19,
+   "utc_seconds": 58140
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 2,
+   "day": 26,
+   "utc_seconds": 24960
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 3,
+   "day": 5,
+   "utc_seconds": 83700
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 3,
+   "day": 14,
+   "utc_seconds": 13260
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 3,
+   "day": 21,
+   "utc_seconds": 7740
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 3,
+   "day": 27,
+   "utc_seconds": 63360
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 4,
+   "day": 4,
+   "utc_seconds": 60180
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 4,
+   "day": 12,
+   "utc_seconds": 64920
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 4,
+   "day": 19,
+   "utc_seconds": 38160
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 4,
+   "day": 26,
+   "utc_seconds": 22500
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 5,
+   "day": 4,
+   "utc_seconds": 33540
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 5,
+   "day": 12,
+   "utc_seconds": 15480
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 5,
+   "day": 18,
+   "utc_seconds": 66180
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 5,
+   "day": 25,
+   "utc_seconds": 74580
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 6,
+   "day": 3,
+   "utc_seconds": 1440
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 6,
+   "day": 10,
+   "utc_seconds": 40260
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 6,
+   "day": 17,
+   "utc_seconds": 9000
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 6,
+   "day": 24,
+   "utc_seconds": 45540
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 7,
+   "day": 2,
+   "utc_seconds": 48720
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 7,
+   "day": 9,
+   "utc_seconds": 57600
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 7,
+   "day": 16,
+   "utc_seconds": 42480
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 7,
+   "day": 24,
+   "utc_seconds": 20400
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 8,
+   "day": 1,
+   "utc_seconds": 2400
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 8,
+   "day": 7,
+   "utc_seconds": 73260
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 8,
+   "day": 14,
+   "utc_seconds": 82620
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 8,
+   "day": 22,
+   "utc_seconds": 83520
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 8,
+   "day": 30,
+   "utc_seconds": 36780
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 9,
+   "day": 6,
+   "utc_seconds": 6660
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 9,
+   "day": 13,
+   "utc_seconds": 44640
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 9,
+   "day": 21,
+   "utc_seconds": 59220
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 9,
+   "day": 28,
+   "utc_seconds": 68220
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 10,
+   "day": 5,
+   "utc_seconds": 35520
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 10,
+   "day": 13,
+   "utc_seconds": 15720
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 10,
+   "day": 21,
+   "utc_seconds": 30180
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 10,
+   "day": 28,
+   "utc_seconds": 13980
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 11,
+   "day": 3,
+   "utc_seconds": 76980
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 11,
+   "day": 11,
+   "utc_seconds": 80820
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 11,
+   "day": 19,
+   "utc_seconds": 79800
+  },
+  {
+   "phase": "New Moon",
+   "year": 2038,
+   "month": 11,
+   "day": 26,
+   "utc_seconds": 49560
+  },
+  {
+   "phase": "First Quarter",
+   "year": 2038,
+   "month": 12,
+   "day": 3,
+   "utc_seconds": 45960
+  },
+  {
+   "phase": "Full Moon",
+   "year": 2038,
+   "month": 12,
+   "day": 11,
+   "utc_seconds": 63000
+  },
+  {
+   "phase": "Last Quarter",
+   "year": 2038,
+   "month": 12,
+   "day": 19,
+   "utc_seconds": 34140
+  }
+ ]
+}

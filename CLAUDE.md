@@ -3,7 +3,7 @@
 A for-fun project: an astronomical wall clock with a glowing moon, built first as a browser simulator and iterated until one design is worth making by hand. Use they/them for Dan.
 
 ## Status
-Planned. Next: slice 1 of `docs/spec.md` §8.
+Slice 1 (core) done. Next: slice 2 of `docs/spec.md` §8.
 
 ## What matters
 - The moon's light in a dark room is the point. The clock is a bonus.
