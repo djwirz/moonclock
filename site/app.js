@@ -1,0 +1,155 @@
+import { loadEngine } from "./engine.js";
+import { drawDial, drawMoon, formatHour, hourOfAngle } from "./draw.js";
+import { checkZone, localFields, zonedToCore } from "./tz.js";
+
+const GREENWICH = { lat: "51.48", lon: "0.00", zone: "Europe/London" };
+const STORAGE_KEY = "moonclock.location";
+const $ = (id) => document.getElementById(id);
+
+let engine = null;
+
+function showError(message) {
+  const box = $("error");
+  box.textContent = message;
+  box.hidden = !message;
+  if (message) console.error(message);
+}
+
+function savedLocation() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? { ...GREENWICH, ...JSON.parse(raw) } : GREENWICH;
+  } catch {
+    return GREENWICH; // storage blocked or corrupt: fall back quietly
+  }
+}
+
+function saveLocation(loc) {
+  try {
+    if (loc.lat === GREENWICH.lat && loc.lon === GREENWICH.lon && loc.zone === GREENWICH.zone) {
+      localStorage.removeItem(STORAGE_KEY);
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(loc));
+    }
+  } catch {
+    /* kept for this visit only */
+  }
+}
+
+function setLocation(loc) {
+  $("lat").value = loc.lat;
+  $("lon").value = loc.lon;
+  $("zone").value = loc.zone;
+}
+
+function setNow() {
+  const zone = $("zone").value;
+  let f;
+  try {
+    f = localFields(Date.now(), zone);
+  } catch {
+    f = localFields(Date.now(), GREENWICH.zone);
+  }
+  const p = (n, w = 2) => String(n).padStart(w, "0");
+  $("date").value = `${p(f.year, 4)}-${p(f.month)}-${p(f.day)}`;
+  $("time").value = `${p(f.hour)}:${p(f.minute)}`;
+}
+
+function phaseName(angle) {
+  const names = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
+    "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+  return names[Math.round(angle / 45) % 8];
+}
+
+function readInputs() {
+  const [y, m, d] = $("date").value.split("-").map(Number);
+  const [hh, mm] = $("time").value.split(":").map(Number);
+  const lat = Number($("lat").value);
+  const lon = Number($("lon").value);
+  const zone = $("zone").value.trim();
+  if (!y || Number.isNaN(hh)) throw new Error("Enter a date and a time.");
+  if (!(lat >= -90 && lat <= 90)) throw new Error("Latitude must be between -90 and 90.");
+  if (!(lon >= -180 && lon <= 180)) throw new Error("Longitude must be between -180 and 180.");
+  try {
+    checkZone(zone);
+  } catch {
+    throw new Error(`"${zone}" is not a time zone this browser knows (try Europe/London).`);
+  }
+  return { y, m, d, hh, mm, lat, lon, zone };
+}
+
+function row(dl, name, value) {
+  const dt = document.createElement("dt");
+  dt.textContent = name;
+  const dd = document.createElement("dd");
+  dd.textContent = value;
+  dl.append(dt, dd);
+}
+
+function update() {
+  if (!engine) return;
+  try {
+    const i = readInputs();
+    const t = zonedToCore(i.y, i.m, i.d, i.hh, i.mm, i.zone);
+    const st = engine.state(t.day, t.sec, i.lat, i.lon, t.offset);
+    showError("");
+    saveLocation({ lat: $("lat").value, lon: $("lon").value, zone: i.zone });
+    drawDial($("dial"), st);
+    drawMoon($("moon"), st, i.lat);
+    const dl = $("state");
+    dl.replaceChildren();
+    const sign = t.offset < 0 ? "-" : "+";
+    const off = Math.abs(t.offset);
+    row(dl, "Local time", `${$("time").value} (UTC${sign}${String(Math.floor(off / 3600)).padStart(2, "0")}:${String(Math.floor((off % 3600) / 60)).padStart(2, "0")})`);
+    if (st.kind === "normal") {
+      const rise = hourOfAngle(st.sunrise);
+      const set = hourOfAngle(st.sunset);
+      row(dl, "Sunrise", formatHour(rise));
+      row(dl, "Sunset", formatHour(set));
+      const len = (((set - rise) % 24) + 24) % 24;
+      row(dl, "Day length", `${Math.floor(len)} h ${String(Math.round((len % 1) * 60)).padStart(2, "0")} min`);
+    } else {
+      row(dl, "Sun", st.kind === "polar_day" ? "Does not set today (polar day)" : "Does not rise today (polar night)");
+    }
+    row(dl, "Moon", `${phaseName(st.phase_angle)}, ${(st.lit * 100).toFixed(0)}% lit`);
+    row(dl, "Phase angle", `${st.phase_angle.toFixed(1)}° (0 new, 180 full)`);
+  } catch (err) {
+    showError(err.message || String(err));
+  }
+}
+
+async function main() {
+  const zones = $("zones");
+  try {
+    for (const z of Intl.supportedValuesOf("timeZone")) {
+      const o = document.createElement("option");
+      o.value = z;
+      zones.append(o);
+    }
+  } catch {
+    /* older browser: the field still accepts typed zones */
+  }
+  setLocation(savedLocation());
+  setNow();
+  for (const id of ["date", "time", "lat", "lon", "zone"]) $(id).addEventListener("input", update);
+  $("now").addEventListener("click", () => { setNow(); update(); });
+  $("reset").addEventListener("click", () => { setLocation(GREENWICH); setNow(); update(); });
+
+  const start = performance.now();
+  const base = import.meta.url;
+  const files = await (await fetch(new URL("py/files.json", base))).json();
+  engine = await loadEngine({
+    mjsUrl: new URL("vendor/micropython.mjs", base).href,
+    wasmUrl: new URL("vendor/micropython.wasm", base).href,
+    files,
+    readText: async (p) => (await fetch(new URL("py/" + p, base))).text(),
+  });
+  const ms = Math.round(performance.now() - start);
+  $("status").textContent = `Astronomy core ready in ${ms} ms.`;
+  update();
+}
+
+main().catch((err) => {
+  showError(`Could not start the astronomy core: ${err.message || err}`);
+  $("status").textContent = "";
+});

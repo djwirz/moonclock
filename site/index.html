@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonclock simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>moonclock</h1>
+  <p class="lede">A simulator for a wall piece: a moon that glows with the phase, above a 24-hour dial with sunrise and sunset marks. This is the skeleton: the real astronomy, a plain drawing, and the state as text.</p>
+
+  <form id="controls" autocomplete="off">
+    <label>Date <input id="date" type="date" required></label>
+    <label>Time <input id="time" type="time" required></label>
+    <label>Latitude <input id="lat" type="number" step="any" min="-90" max="90" required></label>
+    <label>Longitude <input id="lon" type="number" step="any" min="-180" max="180" required></label>
+    <label>Time zone <input id="zone" type="text" list="zones" required></label>
+    <datalist id="zones"></datalist>
+    <button type="button" id="now">Now</button>
+    <button type="button" id="reset">Greenwich</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+
+  <section class="pictures" aria-label="Drawing">
+    <svg id="moon" viewBox="0 0 120 120" role="img" aria-label="Moon phase"></svg>
+    <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="24-hour dial"></svg>
+  </section>
+
+  <section aria-label="State as text">
+    <h2>State</h2>
+    <dl id="state" aria-live="polite"></dl>
+  </section>
+
+  <p class="fine" id="status">Loading the astronomy core…</p>
+  <p class="fine">Nothing leaves your browser. A location you type is kept only in this browser's local storage, never in the address. The core runs as Python under MicroPython compiled to WebAssembly; the browser build uses double-precision floats, while the tests also run it under single precision as the clock's board would. Sunrise and sunset use the standard 90.833° zenith; the moon is a drawing of the phase only, and says nothing yet about optics.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
