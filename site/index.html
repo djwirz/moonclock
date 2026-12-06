@@ -27,6 +27,19 @@
     <canvas id="scene" width="480" height="735" role="img" aria-label="The moon, lit to the current phase, above a 24-hour dial. The same information is given as text below."></canvas>
   </section>
 
+  <section id="travel" aria-label="Time travel">
+    <div class="travel-row">
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <label>Speed <select id="speed"></select></label>
+      <button type="button" id="back">◀</button>
+      <button type="button" id="forward">▶</button>
+    </div>
+    <label>Time of day on this date <output id="tod-out"></output>
+      <input id="tod" type="range" min="0" max="1439" step="1" value="720"></label>
+    <p class="fine" id="travel-note" role="status"></p>
+    <p class="fine" id="motion-note" hidden>Your device asks for less motion, so Play is off. Step with the buttons or drag the time slider instead.</p>
+  </section>
+
   <details id="piece-settings">
     <summary>Piece settings</summary>
     <p class="fine" id="dial-notes"></p>

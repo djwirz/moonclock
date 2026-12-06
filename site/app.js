@@ -2,8 +2,9 @@ import { loadEngine } from "./engine.js";
 import { DIAL_RENDERERS, dialGeometry, drawDial } from "./dial.js";
 import { formatHour, hourOfAngle } from "./draw.js";
 import { DEFAULTS, RENDERERS, glowAt } from "./moon.js";
+import { UNITS, advance, prefersReducedMotion, step } from "./playback.js";
 import { LAYOUT_DEFAULTS, SCENE_WIDTH, layout } from "./scene.js";
-import { checkZone, localFields, zonedToCore } from "./tz.js";
+import { checkZone, fromMs, localFields, offsetAt, zonedToCore } from "./tz.js";
 
 const GREENWICH = { lat: "51.48", lon: "0.00", zone: "Europe/London" };
 const STORAGE_KEY = "moonclock.location";
@@ -14,6 +15,10 @@ let moonMap = null;      // grey surface map, once loaded
 let lastState = null;    // latest clock state, so settings can redraw the scene
 let lastLat = 0;
 let frame = 0;
+let currentMs = null;   // the instant shown, in UTC milliseconds
+let playing = false;
+let playRaf = 0;
+let lastTs = 0;
 let moonCache = { key: "", image: null }; // the moon and its glow, redrawn only when they change
 
 const renderer = RENDERERS[0];
@@ -42,7 +47,8 @@ function pieceParams() {
 function moonParams(L) {
   const p = { ...DEFAULTS, mirror: lastLat < 0 };
   for (const [id, key] of SETTINGS) p[key] = Number($(id).value);
-  p.psi = $("phase-own").checked ? Number($("phase").value) : lastState.phase_angle;
+  const psi = $("phase-own").checked ? Number($("phase").value) : lastState.phase_angle;
+  p.psi = Math.round(psi * 10) / 10; // a tenth of a degree is invisible and lets playback reuse the picture
   p.cx = L.moon.cx;
   p.cy = L.moon.cy;
   p.radius = L.moon.radius;
@@ -77,6 +83,7 @@ function drawSceneNow() {
   canvas.dataset.dialMs = (performance.now() - t1).toFixed(1);
 
   for (const [id, , out, d] of [...SETTINGS, ...PIECE]) $(out).textContent = Number($(id).value).toFixed(d);
+  $("tod-out").textContent = $("time").value;
   $("phase-out").textContent = `${Number($("phase").value).toFixed(0)}°`;
 }
 
@@ -176,14 +183,47 @@ function row(dl, name, value) {
   dl.append(dt, dd);
 }
 
-function update() {
-  if (!engine) return;
+const MS_PER_DAY = 86400000;
+const J2000_DAYS_FROM_1970 = 10957;
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+
+/** Put an instant into the date and time fields, in the chosen zone. */
+function writeFields(ms, zone) {
+  const f = localFields(ms, zone);
+  $("date").value = `${pad(f.year, 4)}-${pad(f.month)}-${pad(f.day)}`;
+  $("time").value = `${pad(f.hour)}:${pad(f.minute)}`;
+  $("tod").value = f.hour * 60 + f.minute;
+}
+
+/**
+ * Show the piece at one instant. With `ms` (playback and stepping) the instant
+ * itself drives everything and the fields follow it; without, the fields are
+ * read, so a typed date and time work as before. Returns false on bad input.
+ */
+function update(ms = null) {
+  if (!engine) return false;
   try {
-    const i = readInputs();
-    const t = zonedToCore(i.y, i.m, i.d, i.hh, i.mm, i.zone);
+    let i;
+    let t;
+    if (ms === null) {
+      i = readInputs();
+      t = zonedToCore(i.y, i.m, i.d, i.hh, i.mm, i.zone);
+      currentMs = (t.day + J2000_DAYS_FROM_1970) * MS_PER_DAY + t.sec * 1000;
+      $("tod").value = i.hh * 60 + i.mm;
+    } else {
+      const zone = $("zone").value.trim();
+      checkZone(zone);
+      const lat = Number($("lat").value);
+      const lon = Number($("lon").value);
+      if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) throw new Error("Enter a valid latitude and longitude.");
+      i = { lat, lon, zone };
+      currentMs = ms;
+      t = fromMs(ms, offsetAt(ms, zone));
+      writeFields(ms, zone);
+    }
     const st = engine.state(t.day, t.sec, i.lat, i.lon, t.offset);
     showError("");
-    saveLocation({ lat: $("lat").value, lon: $("lon").value, zone: i.zone });
+    if (ms === null) saveLocation({ lat: $("lat").value, lon: $("lon").value, zone: i.zone });
     lastState = st;
     lastLat = i.lat;
     drawScene();
@@ -204,9 +244,57 @@ function update() {
     }
     row(dl, "Moon", `${phaseName(st.phase_angle)}, ${(st.lit * 100).toFixed(0)}% lit`);
     row(dl, "Phase angle", `${st.phase_angle.toFixed(1)}° (0 new, 180 full)`);
+    return true;
   } catch (err) {
     showError(err.message || String(err));
+    return false;
   }
+}
+
+// Time travel (slice 5): one UTC instant that playback advances.
+function unit() {
+  return UNITS.find((u) => u.id === $("speed").value) || UNITS[0];
+}
+
+function setPlaying(on) {
+  playing = on;
+  $("play").textContent = on ? "Pause" : "Play";
+  $("play").setAttribute("aria-pressed", String(on));
+  $("state").setAttribute("aria-live", on ? "off" : "polite"); // do not announce every frame
+  if (on) {
+    $("travel-note").textContent = "";
+    lastTs = 0;
+    playRaf = requestAnimationFrame(playFrame);
+  } else {
+    cancelAnimationFrame(playRaf);
+  }
+}
+
+function playFrame(now) {
+  if (!playing) return;
+  const dt = lastTs ? (now - lastTs) / 1000 : 0;
+  lastTs = now;
+  const next = advance(currentMs, dt, unit());
+  if (!update(next.ms)) return setPlaying(false);
+  if (next.atLimit) {
+    setPlaying(false);
+    $("travel-note").textContent = "Playback stops here: the astronomy is not claimed beyond 1950 to 2100.";
+    return;
+  }
+  playRaf = requestAnimationFrame(playFrame);
+}
+
+function stepBy(direction) {
+  setPlaying(false);
+  if (currentMs === null) update();
+  update(step(currentMs, unit(), direction));
+}
+
+function applyMotionPreference() {
+  const reduced = prefersReducedMotion(window);
+  $("play").disabled = reduced;
+  $("motion-note").hidden = !reduced;
+  if (reduced) setPlaying(false);
 }
 
 async function main() {
@@ -222,9 +310,38 @@ async function main() {
   }
   setLocation(savedLocation());
   setNow();
-  for (const id of ["date", "time", "lat", "lon", "zone"]) $(id).addEventListener("input", update);
-  $("now").addEventListener("click", () => { setNow(); update(); });
-  $("reset").addEventListener("click", () => { setLocation(GREENWICH); setNow(); update(); });
+  for (const id of ["date", "time"]) $(id).addEventListener("input", () => { setPlaying(false); update(); });
+  for (const id of ["lat", "lon", "zone"]) $(id).addEventListener("input", () => update());
+  $("now").addEventListener("click", () => { setPlaying(false); setNow(); update(); });
+  $("reset").addEventListener("click", () => { setLocation(GREENWICH); setPlaying(false); setNow(); update(); });
+
+  for (const u of UNITS) {
+    const o = document.createElement("option");
+    o.value = u.id;
+    o.textContent = u.label;
+    $("speed").append(o);
+  }
+  $("play").addEventListener("click", () => {
+    if (playing) return setPlaying(false);
+    if (currentMs === null) update();
+    setPlaying(true);
+  });
+  $("back").addEventListener("click", () => stepBy(-1));
+  $("forward").addEventListener("click", () => stepBy(1));
+  $("speed").addEventListener("change", () => {
+    $("back").textContent = `◀ ${unit().stepLabel}`;
+    $("forward").textContent = `${unit().stepLabel} ▶`;
+  });
+  $("speed").dispatchEvent(new Event("change"));
+  $("tod").addEventListener("input", () => {
+    setPlaying(false);
+    const m = Number($("tod").value);
+    $("time").value = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    update();
+  });
+  const motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  if (motion && motion.addEventListener) motion.addEventListener("change", applyMotionPreference);
+  applyMotionPreference();
 
   $("mechanism").textContent = `${renderer.name}. ${renderer.mechanism} It idealises: ${renderer.idealises}`;
   $("dial-notes").textContent = `${dialRenderer.name}. ${dialRenderer.mechanism} It idealises: ${dialRenderer.idealises}`;
