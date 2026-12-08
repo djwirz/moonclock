@@ -18,15 +18,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: pip install -r cad/requirements.txt
       - run: tools/build_site.sh
+        env:
+          CAD_PYTHON: python
       - run: node tests/site_smoke.mjs
       - run: node tests/moon_test.mjs
       - run: node tests/dial_test.mjs
       - run: node tests/playback_test.mjs
       - run: node tests/gif_test.mjs
+      - run: node tests/model_test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

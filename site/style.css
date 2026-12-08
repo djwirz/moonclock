@@ -64,3 +64,8 @@ input, button { min-height: 2.75rem; }
   dl { grid-template-columns: 1fr; gap: 0; }
   dt { margin-top: 0.4rem; }
 }
+
+/* The 3D model page */
+#view { display: block; width: 100%; height: min(70vh, 34rem); border-radius: 6px; touch-action: none; }
+.buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+a { color: var(--sunrise); }

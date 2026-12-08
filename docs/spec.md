@@ -87,7 +87,17 @@ The build order. Each slice is one PR.
 
 Then iterate from [iterations](iterations.md), one design per PR.
 
-## 9. Open questions
+## 9. Version two trial: the object in 3D (ADR 0004)
+Version one is built. Dan wants a prototype closer to the real object that stays digital: a case with depth, a moon and light inside it, and later modules that behave like the electronics. This trial tests one way of working before that is planned.
+
+- Shapes are written as code (`cad/`), every size in one file, and exported for a 3D page and as a STEP file.
+- The page turns the half shade with the phase, cuts the globe open and pulls the parts apart.
+- Out of the trial: electronics modules, hand and rim marks, motor, wiring, joinery, printability and any claim about light.
+- It passes if a changed dimension shows up after one command, the shade follows the phase, the STEP file opens in an ordinary CAD program with the parts separate, and Dan likes working this way. If not, the trial is not merged.
+
+These replace two of the version-one non-goals in §4 (CAD, and a 3D engine or free camera). Firmware, hardware and a bill of materials remain out.
+
+## 10. Open questions
 - Does the moon keep a faint glow at new moon? Slice 3 makes it a setting, off by default, so it can be judged by looking.
 - How big is the moon against the dial, and how far apart are the two parts? Slice 4 draws them as one piece with both as sliders (defaults: moon radius 0.7 of the dial's, a quarter of the dial's radius apart). The defaults are a starting guess, to be judged by looking in a dark room.
 - Surface map: settled in slice 3. NASA SVS 4720 (CGI Moon Kit, LRO data), downsampled to a 1024 by 512 greyscale image. NASA's media guidelines say texture maps like this are generally not subject to copyright in the US and ask for NASA to be acknowledged; the page and README do.

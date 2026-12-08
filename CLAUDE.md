@@ -3,7 +3,7 @@
 A for-fun project: an astronomical wall clock with a glowing moon, built first as a browser simulator and iterated until one design is worth making by hand. Use they/them for Dan.
 
 ## Status
-Slices 1 (core), 2 (skeleton page), 3 (moon), 4 (dial) and 5 (time travel) done: version one is complete. Next: iterate from `docs/iterations.md`, one design per PR.
+Slices 1 (core), 2 (skeleton page), 3 (moon), 4 (dial) and 5 (time travel) done: version one is complete. Now: a trial of code CAD and a 3D view (spec §9, ADR 0004); Dan judges it before anything builds on it. Designs waiting: `docs/iterations.md`.
 
 ## What matters
 - The moon's light in a dark room is the point. The clock is a bonus.
