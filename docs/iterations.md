@@ -28,6 +28,7 @@ Moon above, dial below: fixed translucent globe with a turning half shade inside
 - Light from the dial itself, or the moon alone.
 
 ## What was learned
+- 3D trial, on screen only: a vertical shaft needs an arm and, later, a motor under the globe, where the front view's default gap leaves very little room. A 210 mm globe also stands far out from a flat case; sinking it into the case, or a smaller moon, are choices to look at. Sizes are guesses and no motor, printing or joinery was considered.
 - Slice 5, simulator only: playback has to keep the instant, not the date and time fields, or it cannot cross the repeated hour when clocks go back (the fields can only name the first one). Whether one 24-hour hand reads well while time runs, and how the hand, marks and moon feel moving together, is for Dan to judge by looking; nothing physical has been learned about motion, noise or a motor-driven hand.
 - Slice 4, simulator only: with the dial lit by the moon's glow, the top of the dial is well lit and the bottom nearly dark, so the hand and the two rim marks need a little light of their own to stay readable (a slider; the default is a guess). This follows from the drawing's lighting model, not from any physical test.
 - Slice 3, simulator only: the half-shade moon gets crescent and gibbous shapes right by construction, and its lit area matches the astronomy to within about 0.2% across the cycle. That is geometry. Nothing here has been learned about diffusion, bleed, edge sharpness or how the glow reads on a real wall; those need a physical test.

@@ -23,7 +23,13 @@ jobs:
       - run: mypy
       - name: Tests under CPython
         run: python tests/run_tests.py
+      - name: Test the CAD model
+        run: |
+          pip install -r cad/requirements.txt
+          python tests/cad_test.py
       - name: Build the site and run its smoke test
+        env:
+          CAD_PYTHON: python
         run: |
           tools/build_site.sh
           node tests/site_smoke.mjs
@@ -31,6 +37,7 @@ jobs:
           node tests/dial_test.mjs
           node tests/playback_test.mjs
           node tests/gif_test.mjs
+          node tests/model_test.mjs
       - name: Cache single-precision MicroPython
         id: mpy
         uses: actions/cache@v4
