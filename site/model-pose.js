@@ -1,12 +1,18 @@
-// How the half shade of the 3D model is turned for a phase angle (ADR 0004).
+// How the 3D model's moving parts are turned from the motors' angles (ADR 0005).
 //
-// The CAD model draws the shade at new moon, covering the viewer's side. Its
-// node's local z axis is the vertical (cad/model.py), and turning it by minus
-// the phase angle gives the same lit side as shade() in moon.js: waxing light
-// on the right, or on the left when mirrored for the southern hemisphere.
+// Angles come from the clock's program (firmware/controller.py). Axes are the
+// model's own (cad/model.py): z is up, the viewer is toward -y.
+//   shade: about the vertical axis; zero covers the viewer's side.
+//   hand and marks: clockwise from the top of the dial as seen from the front,
+//   which is a positive turn about +y, measured from the angle each is drawn at.
 
-export function shadeAngle(psiDegrees, mirror = false) {
-  return ((mirror ? 1 : -1) * psiDegrees * Math.PI) / 180;
+/** Which motor turns which part. */
+export const MOTOR_PARTS = { shade: "shade", hand: "hand", sunrise: "sunrise_mark", sunset: "sunset_mark" };
+
+/** Rotation of a part: { axis, radians }. `rest` is the angle it is drawn at. */
+export function partRotation(part, motorDegrees, rest = 0) {
+  const axis = part === "shade" ? "z" : "y";
+  return { axis, radians: ((motorDegrees - rest) * Math.PI) / 180 };
 }
 
 /** Where each part moves, in the model's own axes and metres, when pulled apart. */
@@ -16,5 +22,8 @@ export const EXPLODE = {
   led: [0, -0.08, 0.07],
   shaft: [0, -0.08, -0.05],
   dial: [0, -0.12, 0],
+  hand: [0, -0.25, 0],
+  sunrise_mark: [0, -0.19, 0],
+  sunset_mark: [0, -0.19, 0],
   case: [0, 0, 0],
 };

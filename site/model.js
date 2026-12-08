@@ -1,12 +1,14 @@
-// The 3D model page (ADR 0004): shapes built by cad/model.py, posed here.
-// It shows form, fit and movement. It says nothing about how the light looks.
+// The 3D model page: shapes built by cad/model.py (ADR 0004), moved by the
+// clock's program (firmware/, ADR 0005) through simulated motors. It shows
+// form, fit and movement. It says nothing about how the light looks.
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { loadEngine } from "./engine.js";
-import { EXPLODE, shadeAngle } from "./model-pose.js";
-import { fromMs } from "./tz.js";
+import { EXPLODE, MOTOR_PARTS, partRotation } from "./model-pose.js";
+import { UNITS, advance, prefersReducedMotion } from "./playback.js";
+import { checkZone, fromMs, localFields, offsetAt, zonedToCore } from "./tz.js";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("view");
@@ -22,10 +24,19 @@ scene.add(sun);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 20);
 const controls = new OrbitControls(camera, canvas);
 
-const parts = {};
+const parts = {};      // what is turned and pulled apart: a part, or its pivot
 const home = {};       // each part's position before any pulling apart
 let centre = new THREE.Vector3();
 let distance = 2;
+let rest = {};         // dial angle each turning part is drawn at
+let engine = null;
+let place = { lat: 51.48, lon: 0.0, zone: "Europe/London" };
+let currentMs = Date.now();
+let live = true;       // following the real clock
+let playing = false;
+let lastTick = 0;
+let pending = 0;       // the scheduled next tick
+let motors = {};       // latest report from the program
 // Removes the viewer's half of the globe.
 const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
@@ -55,13 +66,15 @@ function phaseName(angle) {
 }
 
 function pose() {
-  const psi = Number($("phase").value);
-  $("phase-out").textContent = `${psi.toFixed(0)}°, ${phaseName(psi).toLowerCase()}`;
   const apart = Number($("explode").value);
   for (const [name, part] of Object.entries(parts)) {
     part.position.copy(home[name]).addScaledVector(new THREE.Vector3(...EXPLODE[name]), apart);
   }
-  if (parts.shade) parts.shade.rotation.z = shadeAngle(psi, $("south").checked);
+  for (const [motor, name] of Object.entries(MOTOR_PARTS)) {
+    if (!parts[name] || !motors[motor]) continue;
+    const turn = partRotation(name, motors[motor].angle, rest[name] || 0);
+    parts[name].rotation[turn.axis] = turn.radians;
+  }
   if (parts.globe) {
     const through = $("through").checked;
     materialsOf(parts.globe, (m) => {
@@ -76,6 +89,93 @@ function pose() {
     cut.constant = apart * -EXPLODE.globe[1];
   }
   draw();
+}
+
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+
+function showTime() {
+  const f = localFields(currentMs, place.zone);
+  if (document.activeElement !== $("date")) $("date").value = `${pad(f.year, 4)}-${pad(f.month)}-${pad(f.day)}`;
+  if (document.activeElement !== $("time")) $("time").value = `${pad(f.hour)}:${pad(f.minute)}`;
+}
+
+function showMotors(report) {
+  const body = $("motors").tBodies[0];
+  // In a fixed order: MicroPython's dictionaries do not keep one.
+  const rows = Object.keys(MOTOR_PARTS).map((name) => {
+    const m = report.motors[name];
+    const tr = document.createElement("tr");
+    for (const text of [name, `${m.target.toFixed(1)}°`, `${m.angle.toFixed(1)}°`, m.moving ? "moving" : "there"]) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    }
+    return tr;
+  });
+  body.replaceChildren(...rows);
+  const sun = { polar_day: " The sun does not set: marks parked.", polar_night: " The sun does not rise: marks parked." };
+  $("reading").textContent = `${phaseName(report.phase_angle)}.${sun[report.kind] || ""}`;
+}
+
+/** One turn of the program: move time on, run the motors, show them. */
+function tick() {
+  clearTimeout(pending);
+  cancelAnimationFrame(pending);
+  if (!engine) return;
+  const now = performance.now();
+  // At most a second at once, so a stalled tab does not teleport the motors.
+  const elapsed = lastTick ? Math.min(1000, now - lastTick) : 0;
+  lastTick = now;
+  if (playing) {
+    const unit = UNITS.find((u) => u.id === $("speed").value) || UNITS[0];
+    const next = advance(currentMs, elapsed / 1000, unit);
+    currentMs = next.ms;
+    if (next.atLimit) setPlaying(false);
+  } else if (live) {
+    currentMs = Date.now();
+  }
+  const t = fromMs(currentMs, offsetAt(currentMs, place.zone));
+  // With reduced motion the motors are given all the time they need at once.
+  const budget = prefersReducedMotion(window) ? 60000 : Math.round(elapsed);
+  const report = engine.tick(t.day, t.sec, t.offset, budget);
+  motors = report.motors;
+  showTime();
+  showMotors(report);
+  pose();
+  const busy = playing || Object.values(motors).some((m) => m.moving);
+  pending = busy ? requestAnimationFrame(tick) : setTimeout(tick, 1000);
+}
+
+function setPlaying(on) {
+  playing = on;
+  if (on) live = false;
+  $("play").textContent = on ? "Pause" : "Play";
+  $("play").setAttribute("aria-pressed", String(on));
+}
+
+function typedTime() {
+  const [y, m, d] = $("date").value.split("-").map(Number);
+  const [hh, mm] = $("time").value.split(":").map(Number);
+  if (!y || y < 1950 || y > 2099 || Number.isNaN(hh)) return; // half typed
+  const t = zonedToCore(y, m, d, hh, mm, place.zone);
+  setPlaying(false);
+  live = false;
+  currentMs = (t.day + 10957) * 86400000 + t.sec * 1000;
+  tick();
+}
+
+/** The place saved by the front view in this browser, if any; nothing is sent anywhere. */
+function savedPlace() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("moonclock.location"));
+    const lat = Number(saved.lat);
+    const lon = Number(saved.lon);
+    checkZone(saved.zone);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon, zone: saved.zone, saved: true };
+  } catch {
+    /* nothing saved, or storage is blocked */
+  }
+  return { ...place, saved: false };
 }
 
 // Keep the whole model in view: further back, and aimed forward, as it comes apart.
@@ -101,6 +201,20 @@ async function loadModel() {
     parts[name] = part;
     home[name] = part.position.clone();
   }
+  // The hand and marks turn about the dial's centre, so each gets a pivot there.
+  const pivots = await (await fetch(new URL("model.json", import.meta.url))).json();
+  gltf.scene.updateMatrixWorld(true);
+  for (const name of Object.keys(pivots.rest)) {
+    const part = parts[name];
+    const pivot = new THREE.Group();
+    pivot.position.set(...pivots.dial);
+    part.parent.add(pivot);
+    pivot.updateMatrixWorld(true);
+    pivot.attach(part);
+    parts[name] = pivot;
+    home[name] = pivot.position.clone();
+  }
+  rest = pivots.rest;
   const box = new THREE.Box3().setFromObject(gltf.scene);
   const size = box.getSize(new THREE.Vector3());
   centre = box.getCenter(new THREE.Vector3());
@@ -109,18 +223,15 @@ async function loadModel() {
   $("size").textContent = `Overall: ${mm(size.x)} mm wide, ${mm(size.y)} mm tall, ${mm(size.z)} mm deep.`;
 }
 
-async function todaysPhase() {
+async function loadProgram() {
   const base = import.meta.url;
   const files = await (await fetch(new URL("py/files.json", base))).json();
-  const engine = await loadEngine({
+  return loadEngine({
     mjsUrl: new URL("vendor/micropython.mjs", base).href,
     wasmUrl: new URL("vendor/micropython.wasm", base).href,
     files,
     readText: async (p) => (await fetch(new URL("py/" + p, base))).text(),
   });
-  const t = fromMs(Date.now(), 0);
-  // The phase does not depend on where you are; Greenwich stands in.
-  return engine.state(t.day, t.sec, 51.48, 0.0, 0).phase_angle;
 }
 
 function showError(message) {
@@ -132,9 +243,7 @@ function showError(message) {
 async function main() {
   controls.addEventListener("change", draw);
   window.addEventListener("resize", resize);
-  let touched = false;
-  $("phase").addEventListener("input", () => { touched = true; pose(); });
-  for (const id of ["cut", "through", "south"]) $(id).addEventListener("input", pose);
+  for (const id of ["cut", "through"]) $(id).addEventListener("input", pose);
   $("explode").addEventListener("input", () => {
     pose();
     frame(camera.position.clone().sub(controls.target)); // same viewing direction
@@ -149,11 +258,25 @@ async function main() {
   pose();
   $("status").textContent = "";
 
-  const psi = await todaysPhase();
-  if (!touched) {
-    $("phase").value = Math.round(psi) % 360;
-    pose();
+  place = savedPlace();
+  $("where").textContent = place.saved
+    ? "Using the location saved by the front view in this browser."
+    : "Greenwich. A location set on the front view is used here too.";
+  for (const u of UNITS) {
+    const option = document.createElement("option");
+    option.value = u.id;
+    option.textContent = u.label;
+    $("speed").append(option);
   }
+  const reduced = prefersReducedMotion(window);
+  $("play").disabled = reduced;
+  $("motion-note").hidden = !reduced;
+  engine = await loadProgram();
+  engine.configure(place.lat, place.lon);
+  $("play").addEventListener("click", () => { setPlaying(!playing); lastTick = 0; tick(); });
+  $("now").addEventListener("click", () => { setPlaying(false); live = true; tick(); });
+  for (const id of ["date", "time"]) $(id).addEventListener("change", typedTime);
+  tick();
 }
 
 main().catch((err) => showError(`Could not show the model: ${err.message || err}`));

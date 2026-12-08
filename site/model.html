@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>moonclock: 3D model (trial)</title>
+<title>moonclock: 3D model</title>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 {"imports": {"three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/"}}
@@ -12,10 +12,10 @@
 <body>
 <main>
   <h1>moonclock in 3D</h1>
-  <p class="lede">A trial: the object's parts, drawn as code and turned by the phase. <a href="./">Back to the front view.</a></p>
+  <p class="lede">The object's parts, drawn as code and moved by the clock's program through simulated motors. <a href="./">Back to the front view.</a></p>
   <p id="error" role="alert" hidden></p>
 
-  <canvas id="view" role="img" aria-label="A 3D model: a round globe with a half shade inside, on an arm from a wooden case, above a dial disc."></canvas>
+  <canvas id="view" role="img" aria-label="A 3D model: a round globe with a half shade inside, on an arm from a wooden case, above a dial with a hand and two marks."></canvas>
   <p class="fine">Drag to turn, scroll or pinch to zoom.</p>
   <p class="buttons">
     <button type="button" id="front">Front</button>
@@ -23,20 +23,36 @@
     <button type="button" id="side">Side</button>
   </p>
 
+  <section aria-label="Time">
+    <h2>The clock's program</h2>
+    <p class="fine" id="where"></p>
+    <div class="settings">
+      <label>Date <input id="date" type="date"></label>
+      <label>Time <input id="time" type="time"></label>
+      <button type="button" id="now">Now</button>
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <label>Speed <select id="speed"></select></label>
+    </div>
+    <p class="fine" id="motion-note" hidden>Your device asks for less motion, so Play is off and the motors jump to their places.</p>
+    <p id="reading"></p>
+    <table id="motors">
+      <thead><tr><th scope="col">Motor</th><th scope="col">Wanted</th><th scope="col">At</th><th scope="col">State</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="fine">The motors are simulated and move at an assumed top speed in real seconds, so at the faster playback speeds they fall behind. They have no torque, missed steps or noise, and are assumed to know where they started.</p>
+  </section>
+
   <div class="settings">
-    <label>Phase angle <output id="phase-out"></output>
-      <input id="phase" type="range" min="0" max="359" step="1" value="180"></label>
     <label>Pull apart
       <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
     <label class="check"><input id="cut" type="checkbox" checked> Cut the front off the globe</label>
     <label class="check"><input id="through" type="checkbox"> See-through globe</label>
-    <label class="check"><input id="south" type="checkbox"> Southern hemisphere</label>
   </div>
 
   <p id="size"></p>
   <p><a href="model.step" download>Download the model as a STEP file</a> for a CAD program.</p>
   <p class="fine" id="status" role="status">Loading the model…</p>
-  <p class="fine">Every shape and size here is a placeholder guess. There is no motor, wiring, fixing or joinery, nothing has been checked for printing or making, and the picture says nothing about how the light would look. Shapes are built with build123d and shown with Three.js, both served from this site.</p>
+  <p class="fine">Every shape and size here is a placeholder guess. No motor, wiring, fixing or joinery is modelled, nothing has been checked for printing or making, and the picture says nothing about how the light would look. Shapes are built with build123d and shown with Three.js, both served from this site.</p>
 </main>
 <script type="module" src="model.js"></script>
 </body>
