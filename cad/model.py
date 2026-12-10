@@ -66,7 +66,7 @@ def _led(d: Dimensions):
 
 
 def _case(d: Dimensions):
-    front = d.moon_radius + d.globe_standoff  # y of the case's front face
+    front = d.case_front_y
     width = max(d.dial_diameter, d.moon_diameter) + 2 * d.case_margin
     top = d.moon_radius + d.case_margin
     bottom = d.dial_centre_z - d.dial_diameter / 2 - d.case_margin
@@ -94,11 +94,16 @@ def _case(d: Dimensions):
         d.shaft_diameter / 2 + d.running_gap, arm_top - d.arm_thickness / 2, arm_top + 1
     )
     arm = arm - _upright(d.post_diameter / 2, arm_top - d.arm_thickness - 1, arm_top)
-    return (outer - inner) + arm
+    case = outer - inner
+    if d.opening_radius:
+        # A sunk globe passes through a round opening in the front.
+        hole = Cylinder(d.opening_radius, 2 * d.case_wall + 2, rotation=(90, 0, 0))
+        case = case - _at(hole, y=front + d.case_wall / 2)
+    return case + arm
 
 
 def _dial(d: Dimensions):
-    front = d.moon_radius + d.globe_standoff
+    front = d.case_front_y
     disc = Cylinder(d.dial_diameter / 2, d.dial_thickness, rotation=(90, 0, 0))
     return _at(disc, y=front - d.dial_thickness / 2, z=d.dial_centre_z)
 

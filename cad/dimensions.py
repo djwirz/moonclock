@@ -30,6 +30,7 @@ class Dimensions:
     case_depth: float = 60.0
     case_wall: float = 12.0
     globe_standoff: float = 5.0  # air between the back of the globe and the case
+    globe_sink: float = 0.0  # how far the globe is set into the case, through an opening
     arm_width: float = 40.0  # the arm that carries the shaft
     arm_thickness: float = 10.0
     # The hand and the two rim marks, in front of the dial.
@@ -57,14 +58,28 @@ class Dimensions:
         return -(self.moon_radius + self.moon_to_dial + self.dial_diameter / 2)
 
     @property
+    def case_front_y(self) -> float:
+        """The case's front face (the viewer is toward -y; the globe's centre is zero)."""
+        return self.moon_radius + self.globe_standoff - self.globe_sink
+
+    @property
+    def opening_radius(self) -> float:
+        """Radius of the hole in the case front for a sunk globe; 0 if it is not sunk."""
+        if self.globe_sink <= self.globe_standoff:
+            return 0.0
+        front = self.case_front_y
+        return (self.moon_radius**2 - front**2) ** 0.5 + self.running_gap
+
+    @property
     def dial_face_y(self) -> float:
         """The front face of the dial (the viewer is toward -y)."""
-        return self.moon_radius + self.globe_standoff - self.dial_thickness
+        return self.case_front_y - self.dial_thickness
 
     def check(self) -> None:
         """Say plainly why a set of sizes cannot be built."""
         problems = []
-        if any(value <= 0 for value in vars(self).values()):
+        sizes = {k: v for k, v in vars(self).items() if k != "globe_sink"}  # sink may be 0
+        if any(value <= 0 for value in sizes.values()):
             problems.append("every size must be above zero")
         if self.shaft_diameter / 2 - self.shaft_wall <= self.post_diameter / 2:
             problems.append("the light's post does not fit inside the shaft")
@@ -76,5 +91,15 @@ class Dimensions:
             problems.append("the arm is too narrow for the shaft")
         if self.case_depth <= 2 * self.case_wall:
             problems.append("the case walls fill the whole depth")
+        if self.globe_sink < 0 or self.case_front_y < 0:
+            problems.append("the globe can be sunk at most to its centre")
+        sunk = self.globe_sink > self.globe_standoff
+        back_inside = self.case_front_y + self.case_depth - self.case_wall
+        if sunk and back_inside < self.moon_radius + self.globe_standoff:
+            problems.append("the case is too shallow for the back of the sunk globe")
+        if sunk and self.case_front_y < self.shaft_diameter / 2 + self.running_gap:
+            problems.append("the case front cuts into the shaft under the globe")
+        if 2 * self.opening_radius >= max(self.dial_diameter, self.moon_diameter):
+            problems.append("the opening for the globe is wider than the case")
         if problems:
             raise ValueError("; ".join(problems))

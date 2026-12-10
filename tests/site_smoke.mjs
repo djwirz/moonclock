@@ -64,7 +64,7 @@ const hours = (angle) => ((angle / 360) * 24 + 12) % 24; // dial angle to clock 
 }
 
 // The 3D model page ships with everything it loads.
-for (const f of ["model.html", "model.js", "model-pose.js", "zones.js", "model.glb", "model.step",
+for (const f of ["model.html", "model.js", "model-pose.js", "zones.js", "variants.json", "model-small.glb", "model-sunk.glb", "model.glb", "model.step",
   "vendor/three/build/three.module.js", "vendor/three/build/three.core.js",
   "vendor/three/examples/jsm/loaders/GLTFLoader.js", "vendor/three/examples/jsm/controls/OrbitControls.js",
   "vendor/three/examples/jsm/utils/BufferGeometryUtils.js", "vendor/three/examples/jsm/utils/SkeletonUtils.js"]) {

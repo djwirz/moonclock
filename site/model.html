@@ -54,6 +54,7 @@
   </section>
 
   <div class="settings">
+    <label>Design <select id="design"></select></label>
     <label>Pull apart
       <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
     <label class="check"><input id="cut" type="checkbox" checked> Cut the front off the globe</label>
@@ -61,9 +62,9 @@
   </div>
 
   <p id="size"></p>
-  <p><a href="model.step" download>Download the model as a STEP file</a> for a CAD program.</p>
+  <p><a href="model.step" download>Download the current design as a STEP file</a> for a CAD program.</p>
   <p class="fine" id="status" role="status">Loading the model…</p>
-  <p class="fine">Every shape and size here is a placeholder guess. No motor, wiring, fixing or joinery is modelled, nothing has been checked for printing or making, and the picture says nothing about how the light would look. Shapes are built with build123d and shown with Three.js, both served from this site.</p>
+  <p class="fine">The designs are three placeholder sizes to compare, not a choice: the current one, a smaller moon over the same dial, and the globe sunk halfway into a deeper case. Every shape and size here is a placeholder guess. No motor, wiring, fixing or joinery is modelled, nothing has been checked for printing or making, and the picture says nothing about how the light would look. Shapes are built with build123d and shown with Three.js, both served from this site.</p>
 </main>
 <script type="module" src="model.js"></script>
 </body>

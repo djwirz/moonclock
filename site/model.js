@@ -264,8 +264,13 @@ function look(x, y, z) {
   frame(new THREE.Vector3(x, y, z));
 }
 
-async function loadModel() {
-  const gltf = await new GLTFLoader().loadAsync(new URL("model.glb", import.meta.url).href);
+let loaded = null;      // the scene of the design on show
+
+/** Load one design (an entry of variants.json) in place of the one on show. */
+async function loadModel(variant) {
+  const gltf = await new GLTFLoader().loadAsync(new URL(variant.file, import.meta.url).href);
+  if (loaded) scene.remove(loaded);
+  loaded = gltf.scene;
   scene.add(gltf.scene);
   for (const name of Object.keys(EXPLODE)) {
     const part = gltf.scene.getObjectByName(name);
@@ -274,25 +279,24 @@ async function loadModel() {
     home[name] = part.position.clone();
   }
   // The hand and marks turn about the dial's centre, so each gets a pivot there.
-  const pivots = await (await fetch(new URL("model.json", import.meta.url))).json();
   gltf.scene.updateMatrixWorld(true);
-  for (const name of Object.keys(pivots.rest)) {
+  for (const name of Object.keys(variant.rest)) {
     const part = parts[name];
     const pivot = new THREE.Group();
-    pivot.position.set(...pivots.dial);
+    pivot.position.set(...variant.dial);
     part.parent.add(pivot);
     pivot.updateMatrixWorld(true);
     pivot.attach(part);
     parts[name] = pivot;
     home[name] = pivot.position.clone();
   }
-  rest = pivots.rest;
+  rest = variant.rest;
   const box = new THREE.Box3().setFromObject(gltf.scene);
   const size = box.getSize(new THREE.Vector3());
   centre = box.getCenter(new THREE.Vector3());
   distance = (size.y / 2 / Math.tan((camera.fov * Math.PI) / 360)) * 1.35;
-  const mm = (v) => Math.round(v * 1000);
-  $("size").textContent = `Overall: ${mm(size.x)} mm wide, ${mm(size.y)} mm tall, ${mm(size.z)} mm deep.`;
+  const [w, h, d] = variant.size_mm;
+  $("size").textContent = `${variant.label}: about ${w} mm wide, ${h} mm tall, ${d} mm deep.`;
 }
 
 async function loadProgram() {
@@ -324,7 +328,30 @@ async function main() {
   $("angle").addEventListener("click", () => look(0.8, 0.25, 0.7));
   $("side").addEventListener("click", () => look(1, 0, 0));
 
-  await loadModel();
+  const variants = await (await fetch(new URL("variants.json", import.meta.url))).json();
+  for (const v of variants) {
+    const option = document.createElement("option");
+    option.value = v.id;
+    option.textContent = v.label;
+    $("design").append(option);
+  }
+  await loadModel(variants[0]);
+  $("design").addEventListener("change", async () => {
+    const v = variants.find((x) => x.id === $("design").value) || variants[0];
+    const direction = camera.position.clone().sub(controls.target);
+    $("design").disabled = true;
+    try {
+      await loadModel(v);
+      frame(direction); // the same viewing direction, framed for the new size
+      lastDuty = -1; // redraw the glow on the new parts
+      pose();
+      tick();
+    } catch (err) {
+      showError(`Could not load that design: ${err.message || err}`);
+    } finally {
+      $("design").disabled = false;
+    }
+  });
   resize();
   look(0.8, 0.25, 0.7);
   pose();
