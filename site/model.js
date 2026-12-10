@@ -36,7 +36,9 @@ let live = true;       // following the real clock
 let playing = false;
 let lastTick = 0;
 let pending = 0;       // the scheduled next tick
-let motors = {};       // latest report from the program
+let motors = {};       // latest report from the program (empty while the power is off)
+let angles = {};       // where the parts really are, whether or not the program runs
+let powered = false;
 // Removes the viewer's half of the globe.
 const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
@@ -71,8 +73,8 @@ function pose() {
     part.position.copy(home[name]).addScaledVector(new THREE.Vector3(...EXPLODE[name]), apart);
   }
   for (const [motor, name] of Object.entries(MOTOR_PARTS)) {
-    if (!parts[name] || !motors[motor]) continue;
-    const turn = partRotation(name, motors[motor].angle, rest[name] || 0);
+    if (!parts[name] || angles[motor] === undefined) continue;
+    const turn = partRotation(name, angles[motor], rest[name] || 0);
     parts[name].rotation[turn.axis] = turn.radians;
   }
   if (parts.globe) {
@@ -101,11 +103,15 @@ function showTime() {
 
 function showMotors(report) {
   const body = $("motors").tBodies[0];
+  const deg = (v) => (v === null || v === undefined ? "unknown" : `${v.toFixed(1)}°`);
   // In a fixed order: MicroPython's dictionaries do not keep one.
   const rows = Object.keys(MOTOR_PARTS).map((name) => {
-    const m = report.motors[name];
+    const m = report.motors ? report.motors[name] : null;
+    const cells = m
+      ? [name, deg(m.target), deg(m.believed), deg(report.angles[name]), m.slips ? `${m.state} (${m.slips} corrected)` : m.state]
+      : [name, "-", "off", deg(report.angles[name]), "power off"];
     const tr = document.createElement("tr");
-    for (const text of [name, `${m.target.toFixed(1)}°`, `${m.angle.toFixed(1)}°`, m.moving ? "moving" : "there"]) {
+    for (const text of cells) {
       const td = document.createElement("td");
       td.textContent = text;
       tr.append(td);
@@ -114,7 +120,15 @@ function showMotors(report) {
   });
   body.replaceChildren(...rows);
   const sun = { polar_day: " The sun does not set: marks parked.", polar_night: " The sun does not rise: marks parked." };
-  $("reading").textContent = `${phaseName(report.phase_angle)}.${sun[report.kind] || ""}`;
+  if (!report.powered) {
+    $("reading").textContent = "Power is off. The program has forgotten where the parts are.";
+  } else if (report.phase === "homing") {
+    $("reading").textContent = "Finding home: each part turns until it finds its sensor.";
+  } else {
+    const faulty = Object.keys(MOTOR_PARTS).filter((n) => report.motors[n].state === "fault");
+    const fault = faulty.length ? ` Fault: no sensor found for ${faulty.join(", ")}.` : "";
+    $("reading").textContent = `${phaseName(report.phase_angle)}.${sun[report.kind] || ""}${fault}`;
+  }
 }
 
 /** One turn of the program: move time on, run the motors, show them. */
@@ -138,12 +152,19 @@ function tick() {
   // With reduced motion the motors are given all the time they need at once.
   const budget = prefersReducedMotion(window) ? 60000 : Math.round(elapsed);
   const report = engine.tick(t.day, t.sec, t.offset, budget);
-  motors = report.motors;
+  motors = report.motors || {};
+  angles = report.angles;
+  powered = report.powered;
   showTime();
   showMotors(report);
   pose();
-  const busy = playing || Object.values(motors).some((m) => m.moving);
+  const busy = playing || Object.values(motors).some((m) => m.state === "homing" || m.state === "moving");
   pending = busy ? requestAnimationFrame(tick) : setTimeout(tick, 1000);
+}
+
+function showPowerControls(on) {
+  $("power").textContent = on ? "Cut power" : "Restore power";
+  $("knock").disabled = on;
 }
 
 function setPlaying(on) {
@@ -275,6 +296,20 @@ async function main() {
   engine.configure(place.lat, place.lon);
   $("play").addEventListener("click", () => { setPlaying(!playing); lastTick = 0; tick(); });
   $("now").addEventListener("click", () => { setPlaying(false); live = true; tick(); });
+  $("power").addEventListener("click", () => {
+    engine.power(!powered);
+    lastTick = 0;
+    showPowerControls(!powered);
+    tick();
+  });
+  $("knock").addEventListener("click", () => {
+    for (const [name, count] of [["shade", 900], ["hand", -1100], ["sunrise", 400], ["sunset", -700]]) engine.fault("knock", name, count);
+    lastTick = 0;
+    tick();
+  });
+  $("lose").addEventListener("click", () => { engine.fault("lose", "hand", 50); lastTick = 0; tick(); });
+  engine.power(true);
+  showPowerControls(true);
   for (const id of ["date", "time"]) $(id).addEventListener("change", typedTime);
   tick();
 }

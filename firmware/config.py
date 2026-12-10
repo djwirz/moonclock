@@ -9,6 +9,17 @@ MAX_STEPS_PER_SECOND = 500  # a half turn takes about four seconds
 
 MOTORS = ("shade", "hand", "sunrise", "sunset")
 
+# Each motor has an index sensor: it reads true over a short run of positions, and
+# the angle where it first turns true (going forward) is known. A sensor type is not
+# chosen; these are design figures for the simulation.
+INDEX_ANGLE = {"shade": 0.0, "hand": 0.0, "sunrise": 270.0, "sunset": 90.0}
+INDEX_WINDOW_STEPS = 40
+HOMING_STEPS_PER_SECOND = 400  # slower than running; a worst case takes about ten seconds
+HOMING_LIMIT_TURNS = 1.25  # no sensor edge in this far means a fault
+
+# Where the simulated parts happen to be at first power-up. The program does not know.
+START_STEPS = {"shade": 700, "hand": 3100, "sunrise": 1500, "sunset": 2600}
+
 # Where the two marks wait when the sun does not rise or set: either side of the
 # bottom of the dial (degrees clockwise from the top). A placeholder choice.
 PARK_SUNRISE = 185.0

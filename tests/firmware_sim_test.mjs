@@ -23,12 +23,14 @@ const engine = await loadEngine({
 
 function settle(t) {
   let report;
-  for (let i = 0; i < 20; i++) report = engine.tick(t.day, t.sec, t.offset, 1000);
-  assert.ok(Object.values(report.motors).every((m) => !m.moving), "motors arrive");
+  for (let i = 0; i < 40; i++) report = engine.tick(t.day, t.sec, t.offset, 1000);
+  assert.equal(report.phase, "running", "homing finished");
+  assert.ok(Object.values(report.motors).every((m) => m.state === "there"), "motors arrive");
   return report;
 }
 const near = (a, b, tol = 0.1) => Math.abs(((a - b + 540) % 360) - 180) <= tol;
 
+engine.power(true);
 let compared = 0;
 for (const [lat, zone] of [[51.48, "Europe/London"], [-33.87, "Australia/Sydney"]]) {
   engine.configure(lat, lat > 0 ? 0 : 151.21);
@@ -38,14 +40,14 @@ for (const [lat, zone] of [[51.48, "Europe/London"], [-33.87, "Australia/Sydney"
     const state = engine.state(t.day, t.sec, lat, lat > 0 ? 0 : 151.21, t.offset);
 
     // Hand and marks sit where the front view's dial puts them.
-    assert.ok(near(report.motors.hand.angle, state.hand));
-    assert.ok(near(report.motors.sunrise.angle, state.sunrise));
-    assert.ok(near(report.motors.sunset.angle, state.sunset));
+    assert.ok(near(report.angles.hand, state.hand));
+    assert.ok(near(report.angles.sunrise, state.sunrise));
+    assert.ok(near(report.angles.sunset, state.sunset));
 
     // The model's shade lights the same side as the front view's moon. The shade
     // is drawn covering the viewer's side, CAD (0, -1, 0); turned about +z it
     // points (sin a, -cos a, 0), which on screen is x = sin a, toward = cos a.
-    const a = partRotation("shade", report.motors.shade.angle).radians;
+    const a = partRotation("shade", report.angles.shade).radians;
     for (let x = -0.9; x < 1; x += 0.2) {
       const z = Math.sqrt(1 - x * x);
       const side = x * Math.sin(a) + z * Math.cos(a);
@@ -60,3 +62,28 @@ for (const [lat, zone] of [[51.48, "Europe/London"], [-33.87, "Australia/Sydney"
 assert.ok(compared > 100, `${compared}`);
 
 console.log("firmware sim test passed");
+
+// A power cut, with the parts knocked while it is off: the program finds home again
+// and the parts end where the dial says.
+{
+  engine.configure(51.48, 0);
+  const t = zonedToCore(2026, 12, 21, 12, 0, "Europe/London");
+  const before = settle(t);
+  engine.power(false);
+  const off = engine.tick(t.day, t.sec, t.offset, 1000);
+  assert.equal(off.powered, false);
+  assert.equal(off.motors, undefined);
+  for (const [name, count] of [["shade", 900], ["hand", -1100], ["sunrise", 400], ["sunset", -700]]) engine.fault("knock", name, count);
+  engine.power(true);
+  const start = engine.tick(t.day, t.sec, t.offset, 0);
+  assert.equal(start.phase, "homing");
+  assert.ok(Object.values(start.motors).every((m) => m.believed === null));
+  const after = settle(t);
+  for (const name of Object.keys(after.angles)) assert.ok(near(after.angles[name], before.angles[name]), name);
+  // Lost steps are found at the next pass of the sensor.
+  engine.fault("lose", "hand", 50);
+  const next = zonedToCore(2026, 12, 21, 13, 0, "Europe/London");
+  const found = settle(next);
+  assert.equal(found.motors.hand.slips, 1);
+  assert.ok(near(found.angles.hand, found.motors.hand.target));
+}

@@ -2,6 +2,9 @@
 
     python3 tests/firmware_test.py
     micropython tests/firmware_test.py        (from the repository root)
+
+The program never reads a motor's position. These tests read it (`angle()`,
+`position`) only to check where the parts really are.
 """
 
 import sys
@@ -9,63 +12,112 @@ import sys
 sys.path.insert(0, ".")
 
 from firmware import config  # noqa: E402
-from firmware.controller import Axis, Controller  # noqa: E402
-from firmware.drivers import SimStepper  # noqa: E402
+from firmware.controller import FAULT, HOMED, Axis, Controller  # noqa: E402
+from firmware.drivers import SimStepper, sim_motors  # noqa: E402
 from moonclock_core import days_from_civil  # noqa: E402
 
 SPT = config.STEPS_PER_TURN
 STEP_DEG = 360.0 / SPT
 DAY = days_from_civil(2026, 6, 1)
+HOME_LIMIT_STEPS = int(config.HOMING_LIMIT_TURNS * SPT)
 
 
 def near(a, b, tol=STEP_DEG):
     return abs((a - b + 180.0) % 360.0 - 180.0) <= tol
 
 
+def homed_axis(start=0, index_steps=0):
+    """An axis that has found home, from a motor that started at `start`."""
+    motor = SimStepper(SPT, start, index_start=index_steps)
+    axis = Axis(motor, index_steps)
+    for _ in range(200):
+        axis.run(100)
+        if axis.state == HOMED:
+            axis.aim(index_steps * STEP_DEG)
+            return axis
+    raise AssertionError("did not home from %d" % start)
+
+
 def settle(clock, day, sec, offset):
     """Tick for long enough that every motor arrives."""
-    for _ in range(20):
+    for _ in range(60):
         out = clock.tick(day, sec, offset, 1000)
-    assert not any(m["moving"] for m in out["motors"].values()), out
+    assert out["phase"] == "running", out
+    assert all(m["state"] == "there" for m in out["motors"].values()), out
     return out
 
 
+def test_homes_from_anywhere():
+    starts = list(range(0, SPT, 97)) + [0, 1, 39, 40, 41, SPT - 1]  # inside and around the window
+    for start in starts:
+        motor = SimStepper(SPT, start)
+        axis = Axis(motor, 0)
+        taken = 0
+        ticks = 0
+        while axis.state != HOMED:
+            before = motor.position
+            axis.run(100)
+            taken += (motor.position - before) % SPT
+            ticks += 1
+            assert ticks <= 110, ("took too long", start)  # about eleven seconds
+        assert axis.position == 0 and motor.position == 0, (start, axis.position, motor.position)
+        assert taken <= HOME_LIMIT_STEPS, (start, taken)
+
+
+def test_homing_goes_forward_only():
+    for start in (5, 1000, 3000):
+        motor = SimStepper(SPT, start)
+        axis = Axis(motor, 0)
+        last = start
+        for _ in range(100):
+            axis.run(50)
+            gone = (motor.position - last) % SPT
+            assert gone < SPT // 2, "stepped backwards"
+            last = motor.position
+
+
 def test_speed_limit():
-    axis = Axis(SimStepper(SPT), config.MAX_STEPS_PER_SECOND)
+    axis = homed_axis()
     axis.aim(180.0)
     axis.run(1000)
-    assert abs(axis.motor.position - SPT) % SPT in (500, SPT - 500), axis.motor.position
+    # A half turn is a tie, so either way round is fine.
+    fast = config.MAX_STEPS_PER_SECOND
+    assert axis.position in (fast, SPT - fast), axis.position
     # Short ticks add up to the same speed: nothing is lost to rounding.
-    axis = Axis(SimStepper(SPT), config.MAX_STEPS_PER_SECOND)
+    axis = homed_axis()
     axis.aim(90.0)
     for _ in range(1000):
         axis.run(1)
-    assert axis.motor.position == 500, axis.motor.position
+    assert axis.position == 500, axis.position
 
 
 def test_idle_saves_no_burst():
-    axis = Axis(SimStepper(SPT), config.MAX_STEPS_PER_SECOND)
+    axis = homed_axis()
     for _ in range(100):
         axis.run(1000)
     axis.aim(90.0)
     axis.run(10)
-    assert axis.motor.position == 5, axis.motor.position
+    assert axis.position == 5, axis.position
 
 
 def test_shortest_way():
     for start, angle, sign in ((10, 350.0, -1), (4000, 10.0, 1), (0, 179.0, 1), (0, 181.0, -1)):
-        axis = Axis(SimStepper(SPT, start), config.MAX_STEPS_PER_SECOND)
+        axis = homed_axis()
+        axis.position = start  # set the belief directly, to test the choice of direction
         axis.aim(angle)
         assert (axis.remaining() > 0) == (sign > 0), (start, angle, axis.remaining())
 
 
 def test_arrives_and_matches_the_core():
-    clock = Controller(51.48, 0.0)
+    motors = sim_motors()
+    clock = Controller(51.48, 0.0, motors)
     out = settle(clock, DAY, 12 * 3600, 0)
     m = out["motors"]
-    assert near(m["hand"]["angle"], 0.0), m["hand"]
-    assert 180 < m["sunrise"]["angle"] < 360 and 0 < m["sunset"]["angle"] < 180
-    assert near(m["shade"]["angle"], -out["phase_angle"])
+    assert near(m["hand"]["believed"], 0.0), m["hand"]
+    assert 180 < m["sunrise"]["believed"] < 360 and 0 < m["sunset"]["believed"] < 180
+    assert near(m["shade"]["believed"], -out["phase_angle"])
+    for name in config.MOTORS:  # and the parts really are there
+        assert near(motors[name].angle(), m[name]["target"]), name
 
 
 def test_summer_time_moves_hand_and_marks_together():
@@ -73,9 +125,9 @@ def test_summer_time_moves_hand_and_marks_together():
     before = settle(clock, DAY, 12 * 3600, 0)["motors"]
     after = settle(clock, DAY, 12 * 3600, 3600)["motors"]
     for name in ("hand", "sunrise", "sunset"):
-        moved = (after[name]["angle"] - before[name]["angle"]) % 360.0
+        moved = (after[name]["believed"] - before[name]["believed"]) % 360.0
         assert abs(moved - 15.0) < 0.3, (name, moved)
-    assert near(after["shade"]["angle"], before["shade"]["angle"])  # the moon ignores zones
+    assert near(after["shade"]["believed"], before["shade"]["believed"])  # the moon ignores zones
 
 
 def test_polar_days_park_the_marks():
@@ -83,15 +135,15 @@ def test_polar_days_park_the_marks():
     for month, kind in ((12, "polar_night"), (6, "polar_day")):
         out = settle(clock, days_from_civil(2026, month, 21), 43200, 3600)
         assert out["kind"] == kind
-        assert near(out["motors"]["sunrise"]["angle"], config.PARK_SUNRISE)
-        assert near(out["motors"]["sunset"]["angle"], config.PARK_SUNSET)
+        assert near(out["motors"]["sunrise"]["believed"], config.PARK_SUNRISE)
+        assert near(out["motors"]["sunset"]["believed"], config.PARK_SUNSET)
 
 
 def test_southern_shade_turns_the_other_way():
     north = settle(Controller(33.9, 151.2), DAY, 43200, 36000)
     south = settle(Controller(-33.9, 151.2), DAY, 43200, 36000)
-    assert near(south["motors"]["shade"]["angle"], south["phase_angle"])
-    assert near(north["motors"]["shade"]["angle"], -north["phase_angle"])
+    assert near(south["motors"]["shade"]["believed"], south["phase_angle"])
+    assert near(north["motors"]["shade"]["believed"], -north["phase_angle"])
 
 
 def test_no_drift():
@@ -102,14 +154,67 @@ def test_no_drift():
     a = settle(clock, DAY + 14, 3600, 0)["motors"]
     b = settle(Controller(51.48, 0.0), DAY + 14, 3600, 0)["motors"]
     for name in config.MOTORS:
-        assert a[name]["angle"] == b[name]["angle"], (name, a[name], b[name])
+        assert a[name]["believed"] == b[name]["believed"], (name, a[name], b[name])
+    # A fortnight of normal running finds nothing to correct.
+    assert all(m["slips"] == 0 for m in a.values()), a
+
+
+def test_power_cut_and_knocked_parts():
+    motors = sim_motors()
+    first = settle(Controller(51.48, 0.0, motors), DAY, 36000, 0)
+    # The power goes. Parts are knocked while it is off; the program forgets everything.
+    for name, knock in (("shade", 900), ("hand", -1100), ("sunrise", 400), ("sunset", -700)):
+        motors[name].knock(knock)
+    clock = Controller(51.48, 0.0, motors)
+    out = clock.tick(DAY, 36000, 0, 0)
+    assert out["phase"] == "homing"
+    assert all(m["believed"] is None for m in out["motors"].values())
+    after = settle(clock, DAY, 36000, 0)
+    for name in config.MOTORS:
+        assert near(motors[name].angle(), after["motors"][name]["target"]), name
+        assert near(after["motors"][name]["believed"], first["motors"][name]["believed"]), name
+
+
+def test_lost_steps_are_found_at_the_sensor():
+    motors = sim_motors()
+    clock = Controller(51.48, 0.0, motors)
+    settle(clock, DAY, 11 * 3600, 0)  # hand at 11:00
+    motors["hand"].lose(50)  # the program does not know
+    assert not near(motors["hand"].angle(), 330.0)
+    out = clock.tick(DAY, 11 * 3600, 0, 1000)
+    assert out["motors"]["hand"]["slips"] == 0  # nothing has told it yet
+    out = settle(clock, DAY, 12 * 3600 + 1800, 0)  # past noon: the sensor is crossed
+    hand = out["motors"]["hand"]
+    assert hand["slips"] == 1, hand
+    assert near(motors["hand"].angle(), hand["target"]), (motors["hand"].angle(), hand)
+
+
+def test_dead_sensor_faults_that_axis_only():
+    motors = sim_motors()
+    motors["hand"].kill_sensor()
+    start = motors["hand"].position
+    clock = Controller(51.48, 0.0, motors)
+    for _ in range(100):
+        out = clock.tick(DAY, 43200, 0, 1000)
+    assert out["motors"]["hand"]["state"] == "fault", out["motors"]["hand"]
+    assert out["phase"] == "running"
+    for name in ("shade", "sunrise", "sunset"):
+        assert out["motors"][name]["state"] == "there", name
+    assert clock.axes["hand"].state == FAULT
+    # It gave up after about a turn and a quarter: no endless turning.
+    assert (motors["hand"].position - start) % SPT <= HOME_LIMIT_STEPS % SPT + 1
+    before = motors["hand"].position
+    clock.tick(DAY, 43200, 0, 5000)
+    assert motors["hand"].position == before, "a faulted axis kept moving"
 
 
 def main():
-    for test in (test_speed_limit, test_idle_saves_no_burst, test_shortest_way,
-                 test_arrives_and_matches_the_core, test_summer_time_moves_hand_and_marks_together,
-                 test_polar_days_park_the_marks, test_southern_shade_turns_the_other_way,
-                 test_no_drift):
+    for test in (test_homes_from_anywhere, test_homing_goes_forward_only, test_speed_limit,
+                 test_idle_saves_no_burst, test_shortest_way, test_arrives_and_matches_the_core,
+                 test_summer_time_moves_hand_and_marks_together, test_polar_days_park_the_marks,
+                 test_southern_shade_turns_the_other_way, test_no_drift,
+                 test_power_cut_and_knocked_parts, test_lost_steps_are_found_at_the_sensor,
+                 test_dead_sensor_faults_that_axis_only):
         test()
     print("firmware tests passed")
 
