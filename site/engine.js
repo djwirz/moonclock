@@ -29,7 +29,15 @@ export async function loadEngine({ mjsUrl, wasmUrl, files, readText }) {
     configure(lat, lon) {
       bridge.configure(lat, lon);
     },
-    /** Run the program for elapsedMs of real time; returns its motors. */
+    /** Cut the power (the program forgets everything) or restore it. */
+    power(on) {
+      bridge.power(on);
+    },
+    /** Simulation-only trouble for a part: "knock" or "lose" (with a step count), "kill_sensor". */
+    fault(kind, name, count = 0) {
+      bridge.fault(kind, name, count);
+    },
+    /** Run the program for elapsedMs of real time; returns its motors and where the parts really are. */
     tick(day, sec, offset, elapsedMs) {
       return JSON.parse(bridge.tick(day, sec, offset, elapsedMs));
     },

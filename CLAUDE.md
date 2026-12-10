@@ -3,7 +3,7 @@
 A for-fun project: an astronomical wall clock with a glowing moon, built first as a browser simulator and iterated until one design is worth making by hand. Use they/them for Dan.
 
 ## Status
-Slices 1 (core), 2 (skeleton page), 3 (moon), 4 (dial) and 5 (time travel) done: version one is complete. Code CAD and the 3D view are kept (ADR 0004). Hardware modules, slice 1 (simulated motors, ADR 0005, spec §9.1) done; next module slices: homing, power loss, time offset, light. Size and depth are not settled. Designs waiting: `docs/iterations.md`.
+Slices 1 (core), 2 (skeleton page), 3 (moon), 4 (dial) and 5 (time travel) done: version one is complete. Code CAD and the 3D view are kept (ADR 0004). Hardware modules, slices 1 (simulated motors, ADR 0005, spec §9.1) and 2 (index sensors and homing, ADR 0006) done; next module slices: time offset, light. Size and depth are not settled. Designs waiting: `docs/iterations.md`.
 
 ## What matters
 - The moon's light in a dark room is the point. The clock is a bonus.

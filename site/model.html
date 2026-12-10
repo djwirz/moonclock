@@ -33,13 +33,18 @@
       <button type="button" id="play" aria-pressed="false">Play</button>
       <label>Speed <select id="speed"></select></label>
     </div>
+    <div class="settings">
+      <button type="button" id="power">Cut power</button>
+      <button type="button" id="knock" disabled>Knock the parts</button>
+      <button type="button" id="lose">Make the hand lose steps</button>
+    </div>
     <p class="fine" id="motion-note" hidden>Your device asks for less motion, so Play is off and the motors jump to their places.</p>
     <p id="reading"></p>
     <table id="motors">
-      <thead><tr><th scope="col">Motor</th><th scope="col">Wanted</th><th scope="col">At</th><th scope="col">State</th></tr></thead>
+      <thead><tr><th scope="col">Motor</th><th scope="col">Wanted</th><th scope="col">Thinks</th><th scope="col">Really at</th><th scope="col">State</th></tr></thead>
       <tbody></tbody>
     </table>
-    <p class="fine">The motors are simulated and move at an assumed top speed in real seconds, so at the faster playback speeds they fall behind. They have no torque, missed steps or noise, and are assumed to know where they started.</p>
+    <p class="fine">The motors are simulated and move at an assumed top speed in real seconds, so at the faster playback speeds they fall behind. The program does not know where a part is: it finds each one's sensor on every power-up and checks its count whenever a part passes the sensor. The simulated sensors are exact, with no noise, and the motors have no torque or noise. Knocking the parts only works while the power is off; the lost steps are found the next time the hand passes noon.</p>
   </section>
 
   <div class="settings">
