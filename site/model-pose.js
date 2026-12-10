@@ -27,3 +27,13 @@ export const EXPLODE = {
   sunset_mark: [0, -0.19, 0],
   case: [0, 0, 0],
 };
+
+/**
+ * How brightly the 3D view glows for an LED duty cycle (0 to 1) and the lit share of the
+ * moon (0 new, 1 full): 0 to 1. A picture of the idea, not a measure of light.
+ */
+export function moonLight(duty, lit) {
+  const d = Math.min(1, Math.max(0, duty));
+  const l = Math.min(1, Math.max(0, lit));
+  return d * (0.2 + 0.8 * l);
+}

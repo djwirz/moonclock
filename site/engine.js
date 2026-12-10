@@ -41,6 +41,10 @@ export async function loadEngine({ mjsUrl, wasmUrl, files, readText }) {
     tick(day, sec, elapsedMs) {
       return JSON.parse(bridge.tick(day, sec, elapsedMs));
     },
+    /** Simulation only: how bright the room is, in lux. */
+    room(lux) {
+      bridge.room(lux);
+    },
     /** The program's zone setting: standard offset in seconds and a rule: none, eu or us. */
     setZone(standard, rule) {
       bridge.set_zone(standard, rule);

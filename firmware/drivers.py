@@ -9,6 +9,8 @@ and has fault hooks a real one would not: `knock`, `lose`, `kill_sensor`. It has
 no torque, backlash, noise, or sensor bounce.
 """
 
+import math
+
 from firmware import config
 
 
@@ -61,3 +63,40 @@ def sim_motors() -> dict:
         )
         for name in config.MOTORS
     }
+
+
+class SimLed:
+    """The moon's LED, set by duty cycle from 0 (off) to 1 (full)."""
+
+    def __init__(self) -> None:
+        self._duty = 0.0
+
+    def set_duty(self, duty: float) -> None:
+        self._duty = 0.0 if duty < 0.0 else 1.0 if duty > 1.0 else duty
+
+    def duty(self) -> float:
+        """What the page draws; the program never reads it."""
+        return self._duty
+
+
+class SimLightSensor:
+    """A room light sensor read as a 10-bit number, 0 to 1023.
+
+    The reading follows the logarithm of the light, as eyes do: 0 in the dark,
+    about 340 at 10 lux and full at about 1000 lux and over. Assumed figures, no
+    part chosen, and no noise.
+    """
+
+    TOP = 1023
+    FULL_LUX = 1000.0
+
+    def __init__(self, lux: float = 100.0) -> None:
+        self.lux = lux
+
+    def read(self) -> int:
+        reading = self.TOP * math.log10(1.0 + max(0.0, self.lux)) / math.log10(1.0 + self.FULL_LUX)
+        return int(min(self.TOP, round(reading)))
+
+    def set_room(self, lux: float) -> None:
+        """Simulation only: how bright the room is."""
+        self.lux = lux

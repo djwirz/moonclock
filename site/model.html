@@ -38,6 +38,11 @@
       <button type="button" id="knock" disabled>Knock the parts</button>
       <button type="button" id="lose">Make the hand lose steps</button>
     </div>
+    <div class="settings">
+      <label>Room light <output id="room-out"></output>
+        <input id="room" type="range" min="0" max="1" step="0.01" value="0.67"></label>
+    </div>
+    <p class="fine" id="moon-out"></p>
     <p class="fine" id="motion-note" hidden>Your device asks for less motion, so Play is off and the motors jump to their places.</p>
     <p id="reading"></p>
     <p class="fine" id="zone-note"></p>
@@ -45,7 +50,7 @@
       <thead><tr><th scope="col">Motor</th><th scope="col">Wanted</th><th scope="col">Thinks</th><th scope="col">Really at</th><th scope="col">State</th></tr></thead>
       <tbody></tbody>
     </table>
-    <p class="fine">The motors are simulated and move at an assumed top speed in real seconds, so at the faster playback speeds they fall behind. The program does not know where a part is: it finds each one's sensor on every power-up and checks its count whenever a part passes the sensor. The simulated sensors are exact, with no noise, and the motors have no torque or noise. Knocking the parts only works while the power is off; the lost steps are found the next time the hand passes noon.</p>
+    <p class="fine">The motors are simulated and move at an assumed top speed in real seconds, so at the faster playback speeds they fall behind. The program does not know where a part is: it finds each one's sensor on every power-up and checks its count whenever a part passes the sensor. The simulated sensors are exact, with no noise, and the motors have no torque or noise. The program reads the room's light and sets the LED's brightness: dimmer in a dark room so it is not glaring, full in a lit one, with a floor, a slow average and a limit on how fast it fades. The glow in the picture only shows that setting; it says nothing about real light. Knocking the parts only works while the power is off; the lost steps are found the next time the hand passes noon.</p>
   </section>
 
   <div class="settings">

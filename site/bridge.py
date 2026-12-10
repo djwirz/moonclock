@@ -4,12 +4,14 @@ import json
 
 from firmware import zone
 from firmware.controller import Controller
-from firmware.drivers import sim_motors
+from firmware.drivers import SimLed, SimLightSensor, sim_motors
 from moonclock_core import clock_state
 
 # The simulated parts exist whether or not the program is running. The program
 # (the controller) is what a power cut throws away.
 _motors = sim_motors()
+_led = SimLed()
+_sensor = SimLightSensor()
 _clock = None
 _place = (0.0, 0.0)
 _zone = (0, "eu")
@@ -46,7 +48,13 @@ def zone_offsets(standard, rule, instants_json):
 def power(on):
     """Cut the power (the program forgets everything) or restore it (it starts again)."""
     global _clock
-    _clock = Controller(_place[0], _place[1], _motors, _zone) if on else None
+    _led.set_duty(0.0)  # a cut supply leaves the LED dark
+    _clock = Controller(_place[0], _place[1], _motors, _zone, _led, _sensor) if on else None
+
+
+def room(lux):
+    """Simulation only: how bright the room is."""
+    _sensor.set_room(float(lux))
 
 
 def fault(kind, name, count=0):
@@ -63,8 +71,9 @@ def fault(kind, name, count=0):
 def tick(day, sec, elapsed_ms):
     angles = {name: m.angle() for name, m in _motors.items()}
     if _clock is None:
-        return json.dumps({"powered": False, "angles": angles})
+        return json.dumps({"powered": False, "angles": angles, "duty": _led.duty()})
     report = _clock.tick(int(day), int(sec), int(elapsed_ms))
     report["powered"] = True
     report["angles"] = {name: m.angle() for name, m in _motors.items()}
+    report["duty"] = _led.duty()
     return json.dumps(report)
