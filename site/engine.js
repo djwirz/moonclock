@@ -38,8 +38,16 @@ export async function loadEngine({ mjsUrl, wasmUrl, files, readText }) {
       bridge.fault(kind, name, count);
     },
     /** Run the program for elapsedMs of real time; returns its motors and where the parts really are. */
-    tick(day, sec, offset, elapsedMs) {
-      return JSON.parse(bridge.tick(day, sec, offset, elapsedMs));
+    tick(day, sec, elapsedMs) {
+      return JSON.parse(bridge.tick(day, sec, elapsedMs));
+    },
+    /** The program's zone setting: standard offset in seconds and a rule: none, eu or us. */
+    setZone(standard, rule) {
+      bridge.set_zone(standard, rule);
+    },
+    /** The program's offsets at instants (seconds since 2000-01-01 UTC), for tests. */
+    zoneOffsets(standard, rule, instants) {
+      return JSON.parse(bridge.zone_offsets(standard, rule, JSON.stringify(instants)));
     },
   };
 }

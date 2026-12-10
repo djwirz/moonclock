@@ -11,7 +11,10 @@ import sys
 
 sys.path.insert(0, ".")
 
-from firmware import config  # noqa: E402
+from firmware import (
+    config,  # noqa: E402
+    zone,  # noqa: E402
+)
 from firmware.controller import FAULT, HOMED, Axis, Controller  # noqa: E402
 from firmware.drivers import SimStepper, sim_motors  # noqa: E402
 from moonclock_core import days_from_civil  # noqa: E402
@@ -38,10 +41,16 @@ def homed_axis(start=0, index_steps=0):
     raise AssertionError("did not home from %d" % start)
 
 
+def new_clock(lat, lon, motors=None):
+    """A clock set to UTC with no summer time, so a test can choose its own offset."""
+    return Controller(lat, lon, motors, (0, "none"))
+
+
 def settle(clock, day, sec, offset):
     """Tick for long enough that every motor arrives."""
+    clock.set_zone((offset, "none"))
     for _ in range(60):
-        out = clock.tick(day, sec, offset, 1000)
+        out = clock.tick(day, sec, 1000)
     assert out["phase"] == "running", out
     assert all(m["state"] == "there" for m in out["motors"].values()), out
     return out
@@ -110,7 +119,7 @@ def test_shortest_way():
 
 def test_arrives_and_matches_the_core():
     motors = sim_motors()
-    clock = Controller(51.48, 0.0, motors)
+    clock = new_clock(51.48, 0.0, motors)
     out = settle(clock, DAY, 12 * 3600, 0)
     m = out["motors"]
     assert near(m["hand"]["believed"], 0.0), m["hand"]
@@ -121,7 +130,7 @@ def test_arrives_and_matches_the_core():
 
 
 def test_summer_time_moves_hand_and_marks_together():
-    clock = Controller(51.48, 0.0)
+    clock = new_clock(51.48, 0.0)
     before = settle(clock, DAY, 12 * 3600, 0)["motors"]
     after = settle(clock, DAY, 12 * 3600, 3600)["motors"]
     for name in ("hand", "sunrise", "sunset"):
@@ -131,7 +140,7 @@ def test_summer_time_moves_hand_and_marks_together():
 
 
 def test_polar_days_park_the_marks():
-    clock = Controller(69.65, 18.96)
+    clock = new_clock(69.65, 18.96)
     for month, kind in ((12, "polar_night"), (6, "polar_day")):
         out = settle(clock, days_from_civil(2026, month, 21), 43200, 3600)
         assert out["kind"] == kind
@@ -140,19 +149,19 @@ def test_polar_days_park_the_marks():
 
 
 def test_southern_shade_turns_the_other_way():
-    north = settle(Controller(33.9, 151.2), DAY, 43200, 36000)
-    south = settle(Controller(-33.9, 151.2), DAY, 43200, 36000)
+    north = settle(new_clock(33.9, 151.2), DAY, 43200, 36000)
+    south = settle(new_clock(-33.9, 151.2), DAY, 43200, 36000)
     assert near(south["motors"]["shade"]["believed"], south["phase_angle"])
     assert near(north["motors"]["shade"]["believed"], -north["phase_angle"])
 
 
 def test_no_drift():
-    clock = Controller(51.48, 0.0)
+    clock = new_clock(51.48, 0.0)
     # Two weeks in ten-minute jumps, with uneven ticks, then compare with a fresh clock.
     for i in range(2016):
-        clock.tick(DAY + i // 144, (i % 144) * 600, 0, 7 + i % 13)
+        clock.tick(DAY + i // 144, (i % 144) * 600, 7 + i % 13)
     a = settle(clock, DAY + 14, 3600, 0)["motors"]
-    b = settle(Controller(51.48, 0.0), DAY + 14, 3600, 0)["motors"]
+    b = settle(new_clock(51.48, 0.0), DAY + 14, 3600, 0)["motors"]
     for name in config.MOTORS:
         assert a[name]["believed"] == b[name]["believed"], (name, a[name], b[name])
     # A fortnight of normal running finds nothing to correct.
@@ -161,12 +170,12 @@ def test_no_drift():
 
 def test_power_cut_and_knocked_parts():
     motors = sim_motors()
-    first = settle(Controller(51.48, 0.0, motors), DAY, 36000, 0)
+    first = settle(new_clock(51.48, 0.0, motors), DAY, 36000, 0)
     # The power goes. Parts are knocked while it is off; the program forgets everything.
     for name, knock in (("shade", 900), ("hand", -1100), ("sunrise", 400), ("sunset", -700)):
         motors[name].knock(knock)
-    clock = Controller(51.48, 0.0, motors)
-    out = clock.tick(DAY, 36000, 0, 0)
+    clock = new_clock(51.48, 0.0, motors)
+    out = clock.tick(DAY, 36000, 0)
     assert out["phase"] == "homing"
     assert all(m["believed"] is None for m in out["motors"].values())
     after = settle(clock, DAY, 36000, 0)
@@ -177,11 +186,11 @@ def test_power_cut_and_knocked_parts():
 
 def test_lost_steps_are_found_at_the_sensor():
     motors = sim_motors()
-    clock = Controller(51.48, 0.0, motors)
+    clock = new_clock(51.48, 0.0, motors)
     settle(clock, DAY, 11 * 3600, 0)  # hand at 11:00
     motors["hand"].lose(50)  # the program does not know
     assert not near(motors["hand"].angle(), 330.0)
-    out = clock.tick(DAY, 11 * 3600, 0, 1000)
+    out = clock.tick(DAY, 11 * 3600, 1000)
     assert out["motors"]["hand"]["slips"] == 0  # nothing has told it yet
     out = settle(clock, DAY, 12 * 3600 + 1800, 0)  # past noon: the sensor is crossed
     hand = out["motors"]["hand"]
@@ -193,9 +202,9 @@ def test_dead_sensor_faults_that_axis_only():
     motors = sim_motors()
     motors["hand"].kill_sensor()
     start = motors["hand"].position
-    clock = Controller(51.48, 0.0, motors)
+    clock = new_clock(51.48, 0.0, motors)
     for _ in range(100):
-        out = clock.tick(DAY, 43200, 0, 1000)
+        out = clock.tick(DAY, 43200, 1000)
     assert out["motors"]["hand"]["state"] == "fault", out["motors"]["hand"]
     assert out["phase"] == "running"
     for name in ("shade", "sunrise", "sunset"):
@@ -204,8 +213,57 @@ def test_dead_sensor_faults_that_axis_only():
     # It gave up after about a turn and a quarter: no endless turning.
     assert (motors["hand"].position - start) % SPT <= HOME_LIMIT_STEPS % SPT + 1
     before = motors["hand"].position
-    clock.tick(DAY, 43200, 0, 5000)
+    clock.tick(DAY, 43200, 5000)
     assert motors["hand"].position == before, "a faulted axis kept moving"
+
+
+def at(year, month, day, hour=0, minute=0, second=0):
+    """A UTC instant as (day, sec)."""
+    return days_from_civil(year, month, day), hour * 3600 + minute * 60 + second
+
+
+def test_zone_known_switches():
+    london = (0, "eu")
+    # 2026: clocks go forward on 29 March and back on 25 October, at 01:00 UTC.
+    assert zone.offset(*at(2026, 3, 29, 0, 59, 59), london) == 0
+    assert zone.offset(*at(2026, 3, 29, 1, 0, 0), london) == 3600
+    assert zone.offset(*at(2026, 10, 25, 0, 59, 59), london) == 3600
+    assert zone.offset(*at(2026, 10, 25, 1, 0, 0), london) == 0
+    paris = (3600, "eu")
+    assert zone.offset(*at(2026, 3, 29, 1, 0, 0), paris) == 7200
+    assert zone.offset(*at(2026, 7, 1), paris) == 7200
+    assert zone.offset(*at(2026, 1, 1), paris) == 3600
+    # 2026 US: 8 March and 1 November, at 02:00 local.
+    ny = (-18000, "us")
+    assert zone.offset(*at(2026, 3, 8, 6, 59, 59), ny) == -18000
+    assert zone.offset(*at(2026, 3, 8, 7, 0, 0), ny) == -14400
+    assert zone.offset(*at(2026, 11, 1, 5, 59, 59), ny) == -14400
+    assert zone.offset(*at(2026, 11, 1, 6, 0, 0), ny) == -18000
+    assert zone.offset(*at(2028, 3, 26, 1, 0, 0), london) == 3600  # a later year
+    assert zone.offset(*at(2026, 7, 1), (19800, "none")) == 19800
+
+
+def test_zone_only_changes_at_the_switches():
+    for standard, rule in ((0, "eu"), (3600, "eu"), (-18000, "us"), (-28800, "us"), (0, "none")):
+        last = None
+        changes = 0
+        for hour in range(0, 24 * 365 * 15, 1):
+            day = days_from_civil(2026, 1, 1) + hour // 24
+            now = zone.offset(day, (hour % 24) * 3600, (standard, rule))
+            if last is not None and now != last:
+                changes += 1
+                assert abs(now - last) == 3600, (standard, rule, hour)
+            last = now
+        assert changes == (0 if rule == "none" else 30), (standard, rule, changes)
+
+
+def test_summer_time_through_the_controller():
+    clock = Controller(51.48, 0.0, None, (0, "eu"))
+    winter = clock.tick(*at(2026, 1, 15, 12), 0)
+    summer = clock.tick(*at(2026, 7, 15, 12), 0)
+    assert winter["offset"] == 0 and summer["offset"] == 3600
+    clock.set_zone((3600, "eu"))
+    assert clock.tick(*at(2026, 7, 15, 12), 0)["offset"] == 7200
 
 
 def main():
@@ -214,7 +272,8 @@ def main():
                  test_summer_time_moves_hand_and_marks_together, test_polar_days_park_the_marks,
                  test_southern_shade_turns_the_other_way, test_no_drift,
                  test_power_cut_and_knocked_parts, test_lost_steps_are_found_at_the_sensor,
-                 test_dead_sensor_faults_that_axis_only):
+                 test_dead_sensor_faults_that_axis_only, test_zone_known_switches,
+                 test_zone_only_changes_at_the_switches, test_summer_time_through_the_controller):
         test()
     print("firmware tests passed")
 

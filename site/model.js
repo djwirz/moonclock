@@ -9,6 +9,7 @@ import { loadEngine } from "./engine.js";
 import { EXPLODE, MOTOR_PARTS, partRotation } from "./model-pose.js";
 import { UNITS, advance, prefersReducedMotion } from "./playback.js";
 import { checkZone, fromMs, localFields, offsetAt, zonedToCore } from "./tz.js";
+import { zoneSetting } from "./zones.js";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("view");
@@ -101,6 +102,21 @@ function showTime() {
   if (document.activeElement !== $("time")) $("time").value = `${pad(f.hour)}:${pad(f.minute)}`;
 }
 
+function utcLabel(seconds) {
+  const sign = seconds < 0 ? "-" : "+";
+  const abs = Math.abs(seconds);
+  const minutes = Math.round((abs % 3600) / 60);
+  return `UTC${sign}${Math.floor(abs / 3600)}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`;
+}
+
+function showZone(report, setting) {
+  if (!report.powered) return;
+  const rules = { eu: "European summer-time rule", us: "US summer-time rule", none: "no summer time" };
+  $("zone-note").textContent = setting
+    ? `Local time is ${utcLabel(report.offset)}, worked out by the program from its zone setting for ${place.zone} (standard ${utcLabel(setting[0])}, ${rules[setting[1]]}).`
+    : `Local time is ${utcLabel(report.offset)}. The program has no rule for ${place.zone}, so it is given the browser's offset here.`;
+}
+
 function showMotors(report) {
   const body = $("motors").tBodies[0];
   const deg = (v) => (v === null || v === undefined ? "unknown" : `${v.toFixed(1)}°`);
@@ -151,7 +167,13 @@ function tick() {
   const t = fromMs(currentMs, offsetAt(currentMs, place.zone));
   // With reduced motion the motors are given all the time they need at once.
   const budget = prefersReducedMotion(window) ? 60000 : Math.round(elapsed);
-  const report = engine.tick(t.day, t.sec, t.offset, budget);
+  // The program works out the local offset itself where it has a rule for the zone;
+  // otherwise it is handed the browser's offset, and the page says so.
+  const setting = zoneSetting(place.zone);
+  if (setting) engine.setZone(setting[0], setting[1]);
+  else engine.setZone(t.offset, "none");
+  const report = engine.tick(t.day, t.sec, budget);
+  showZone(report, setting);
   motors = report.motors || {};
   angles = report.angles;
   powered = report.powered;

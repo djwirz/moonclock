@@ -9,6 +9,9 @@ MAX_STEPS_PER_SECOND = 500  # a half turn takes about four seconds
 
 MOTORS = ("shade", "hand", "sunrise", "sunset")
 
+# Where the clock is, for local time: (standard offset from UTC in seconds, summer-time rule).
+DEFAULT_ZONE = (0, "eu")  # Greenwich
+
 # Each motor has an index sensor: it reads true over a short run of positions, and
 # the angle where it first turns true (going forward) is known. A sensor type is not
 # chosen; these are design figures for the simulation.

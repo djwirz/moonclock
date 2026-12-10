@@ -1,7 +1,8 @@
 """Turns the clock state into motor steps (ADR 0005).
 
-The caller supplies the instant and the UTC offset (a clock chip and a zone
-rule on a board; the page in the browser) and how much real time has passed.
+The caller supplies the UTC instant (a clock chip on a board; the page in the
+browser) and how much real time has passed. The program works out the local
+offset itself from its zone setting (ADR 0007).
 Motors move the shortest way round, no faster than their top speed. All
 positions are whole steps, so nothing drifts however long it runs. A motor has
 no position of its own: each axis homes on its index sensor first (ADR 0006).
@@ -11,7 +12,7 @@ The shade is degrees about the globe's vertical axis, zero covering the
 viewer's side (new moon).
 """
 
-from firmware import config
+from firmware import config, zone
 from firmware.drivers import sim_motors
 from moonclock_core import clock_state
 
@@ -117,7 +118,9 @@ class Axis:
 
 
 class Controller:
-    def __init__(self, lat: float, lon: float, motors: dict | None = None) -> None:
+    def __init__(
+        self, lat: float, lon: float, motors: dict | None = None, zone_setting=None
+    ) -> None:
         motors = motors or sim_motors()
         spt = config.STEPS_PER_TURN
         self.axes = {
@@ -125,6 +128,10 @@ class Controller:
             for name in config.MOTORS
         }
         self.set_location(lat, lon)
+        self.set_zone(zone_setting or config.DEFAULT_ZONE)
+
+    def set_zone(self, zone_setting) -> None:
+        self.zone = (int(zone_setting[0]), zone_setting[1])
 
     def set_location(self, lat: float, lon: float) -> None:
         self.lat = lat
@@ -143,7 +150,8 @@ class Controller:
             "sunset": config.PARK_SUNSET if set_ is None else set_,
         }
 
-    def tick(self, day: int, sec: int, utc_offset: int, elapsed_ms: int) -> dict:
+    def tick(self, day: int, sec: int, elapsed_ms: int) -> dict:
+        utc_offset = zone.offset(day, sec, self.zone)
         state = clock_state(day, sec, self.lat, self.lon, utc_offset)
         wanted = self.targets(state)
         motors = {}
@@ -166,6 +174,7 @@ class Controller:
         return {
             "motors": motors,
             "phase": phase,
+            "offset": utc_offset,
             "kind": state["kind"],
             "phase_angle": state["phase_angle"],
         }

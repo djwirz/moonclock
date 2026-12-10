@@ -41,6 +41,7 @@ jobs:
           node tests/gif_test.mjs
           node tests/model_test.mjs
           node tests/firmware_sim_test.mjs
+          node tests/zone_test.mjs
       - name: Cache single-precision MicroPython
         id: mpy
         uses: actions/cache@v4
