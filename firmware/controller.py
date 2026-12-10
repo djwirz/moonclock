@@ -13,7 +13,8 @@ viewer's side (new moon).
 """
 
 from firmware import config, zone
-from firmware.drivers import sim_motors
+from firmware.drivers import SimLed, SimLightSensor, sim_motors
+from firmware.light import Light
 from moonclock_core import clock_state
 
 START, CLEAR, SEEK, HOMED, FAULT = "start", "clear", "seek", "homed", "fault"
@@ -119,9 +120,16 @@ class Axis:
 
 class Controller:
     def __init__(
-        self, lat: float, lon: float, motors: dict | None = None, zone_setting=None
+        self,
+        lat: float,
+        lon: float,
+        motors: dict | None = None,
+        zone_setting=None,
+        led=None,
+        sensor=None,
     ) -> None:
         motors = motors or sim_motors()
+        self.light = Light(led or SimLed(), sensor or SimLightSensor())
         spt = config.STEPS_PER_TURN
         self.axes = {
             name: Axis(motors[name], round(config.INDEX_ANGLE[name] * spt / 360.0) % spt)
@@ -170,11 +178,13 @@ class Controller:
                 "state": status,
                 "slips": axis.slips,
             }
+        self.light.run(elapsed_ms)
         phase = "homing" if any(a.homing() for a in self.axes.values()) else "running"
         return {
             "motors": motors,
             "phase": phase,
             "offset": utc_offset,
+            "light": {"reading": self.light.reading, "duty": self.light.duty},
             "kind": state["kind"],
             "phase_angle": state["phase_angle"],
         }

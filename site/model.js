@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { loadEngine } from "./engine.js";
-import { EXPLODE, MOTOR_PARTS, partRotation } from "./model-pose.js";
+import { EXPLODE, MOTOR_PARTS, moonLight, partRotation } from "./model-pose.js";
 import { UNITS, advance, prefersReducedMotion } from "./playback.js";
 import { checkZone, fromMs, localFields, offsetAt, zonedToCore } from "./tz.js";
 import { zoneSetting } from "./zones.js";
@@ -40,6 +40,7 @@ let pending = 0;       // the scheduled next tick
 let motors = {};       // latest report from the program (empty while the power is off)
 let angles = {};       // where the parts really are, whether or not the program runs
 let powered = false;
+let lastDuty = -1;     // to see whether the light is still fading
 // Removes the viewer's half of the globe.
 const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
@@ -109,6 +110,31 @@ function utcLabel(seconds) {
   return `UTC${sign}${Math.floor(abs / 3600)}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`;
 }
 
+/** Room light slider, 0 to 1, as lux on a log scale: 0 is dark, 1 is about 1000 lux. */
+function roomLux() {
+  return 10 ** (3 * Number($("room").value)) - 1;
+}
+
+function showLight(report) {
+  const lux = roomLux();
+  $("room-out").textContent = lux < 1 ? "dark" : `${Math.round(lux)} lux`;
+  const duty = report.duty;
+  const lit = (1 - Math.cos((report.phase_angle ?? 0) * (Math.PI / 180))) / 2;
+  $("moon-out").textContent = report.powered
+    ? `Sensor reads ${report.light.reading} of 1023. LED at ${Math.round(duty * 100)}%.`
+    : "LED off.";
+  // The glow of the globe and LED in the picture.
+  const glow = report.powered ? moonLight(duty, lit) : 0;
+  for (const name of ["globe", "led"]) {
+    if (!parts[name]) continue;
+    materialsOf(parts[name], (m) => {
+      if (!m.emissive) return;
+      m.emissive.set(0xffc060);
+      m.emissiveIntensity = name === "led" ? 0.2 + 1.6 * glow : 1.6 * glow;
+    });
+  }
+}
+
 function showZone(report, setting) {
   if (!report.powered) return;
   const rules = { eu: "European summer-time rule", us: "US summer-time rule", none: "no summer time" };
@@ -174,13 +200,16 @@ function tick() {
   else engine.setZone(t.offset, "none");
   const report = engine.tick(t.day, t.sec, budget);
   showZone(report, setting);
+  showLight(report);
   motors = report.motors || {};
   angles = report.angles;
   powered = report.powered;
   showTime();
   showMotors(report);
   pose();
-  const busy = playing || Object.values(motors).some((m) => m.state === "homing" || m.state === "moving");
+  const fading = Math.abs(report.duty - lastDuty) > 1e-6;
+  lastDuty = report.duty;
+  const busy = fading || playing || Object.values(motors).some((m) => m.state === "homing" || m.state === "moving");
   pending = busy ? requestAnimationFrame(tick) : setTimeout(tick, 1000);
 }
 
@@ -329,6 +358,8 @@ async function main() {
     lastTick = 0;
     tick();
   });
+  $("room").addEventListener("input", () => { engine.room(roomLux()); lastTick = 0; tick(); });
+  engine.room(roomLux());
   $("lose").addEventListener("click", () => { engine.fault("lose", "hand", 50); lastTick = 0; tick(); });
   engine.power(true);
   showPowerControls(true);

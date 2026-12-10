@@ -23,6 +23,13 @@ HOMING_LIMIT_TURNS = 1.25  # no sensor edge in this far means a fault
 # Where the simulated parts happen to be at first power-up. The program does not know.
 START_STEPS = {"shade": 700, "hand": 3100, "sunrise": 1500, "sunset": 2600}
 
+# The moon's light. A sensor reads the room (0 to 1023, roughly logarithmic in light);
+# the LED fades between a floor and full by duty cycle. All figures are guesses.
+LIGHT_FLOOR = 0.15  # the dimmest the moon goes, as a duty cycle
+LIGHT_FULL_AT = 600  # sensor reading at which the moon is full (about 60 lux, a lit room)
+LIGHT_SMOOTHING_MS = 3000  # a shadow over the sensor shorter than this hardly shows
+LIGHT_SLEW_PER_SECOND = 0.25  # the fastest the duty may change: a full fade takes four seconds
+
 # Where the two marks wait when the sun does not rise or set: either side of the
 # bottom of the dial (degrees clockwise from the top). A placeholder choice.
 PARK_SUNRISE = 185.0

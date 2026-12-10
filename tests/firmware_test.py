@@ -16,7 +16,8 @@ from firmware import (
     zone,  # noqa: E402
 )
 from firmware.controller import FAULT, HOMED, Axis, Controller  # noqa: E402
-from firmware.drivers import SimStepper, sim_motors  # noqa: E402
+from firmware.drivers import SimLed, SimLightSensor, SimStepper, sim_motors  # noqa: E402
+from firmware.light import Light  # noqa: E402
 from moonclock_core import days_from_civil  # noqa: E402
 
 SPT = config.STEPS_PER_TURN
@@ -266,6 +267,78 @@ def test_summer_time_through_the_controller():
     assert clock.tick(*at(2026, 7, 15, 12), 0)["offset"] == 7200
 
 
+def run_light(light, seconds, step_ms=100):
+    """Run the light policy for some seconds; returns the duty after each step."""
+    out = []
+    for _ in range(seconds * 1000 // step_ms):
+        light.run(step_ms)
+        out.append(light.duty)
+    return out
+
+
+def test_light_dark_and_bright():
+    led, sensor = SimLed(), SimLightSensor(0.0)
+    light = Light(led, sensor)
+    assert light.duty == config.LIGHT_FLOOR  # boots at the floor, never full
+    assert led.duty() == config.LIGHT_FLOOR
+    run_light(light, 30)
+    assert abs(led.duty() - config.LIGHT_FLOOR) < 1e-6  # dark room: the floor
+    sensor.set_room(1000.0)
+    run_light(light, 30)
+    assert abs(led.duty() - 1.0) < 1e-6  # bright room: full
+    sensor.set_room(10.0)  # in between
+    run_light(light, 30)
+    assert config.LIGHT_FLOOR < led.duty() < 1.0, led.duty()
+
+
+def test_light_stays_within_limits_and_fades():
+    led, sensor = SimLed(), SimLightSensor(0.0)
+    light = Light(led, sensor)
+    last = led.duty()
+    max_step = config.LIGHT_SLEW_PER_SECOND * 0.1 + 1e-6  # single floats round a little
+    for lux in (0.0, 1000.0, 3.0, 1000000.0, 0.0, 50.0):
+        sensor.set_room(lux)
+        for duty in run_light(light, 20):
+            assert config.LIGHT_FLOOR - 1e-6 <= duty <= 1.0 + 1e-6, duty
+            assert abs(duty - last) <= max_step, (duty, last)
+            last = duty
+
+
+def test_light_ignores_a_short_shadow():
+    led, sensor = SimLed(), SimLightSensor(1000.0)
+    light = Light(led, sensor)
+    run_light(light, 30)
+    before = led.duty()
+    sensor.set_room(0.0)  # a hand passes over the sensor for a second
+    run_light(light, 1)
+    sensor.set_room(1000.0)
+    after = run_light(light, 5)
+    assert before - min(after) < 0.1, (before, min(after))
+
+
+def test_light_does_not_touch_the_motors():
+    dark = Controller(51.48, 0.0, None, (0, "none"), None, SimLightSensor(0.0))
+    bright_sensor = SimLightSensor(1000.0)
+    bright = Controller(51.48, 0.0, None, (0, "none"), None, bright_sensor)
+    a = settle(dark, DAY, 12 * 3600, 0)
+    b = settle(bright, DAY, 12 * 3600, 0)
+    for name in config.MOTORS:
+        assert a["motors"][name]["believed"] == b["motors"][name]["believed"], name
+    assert b["light"]["duty"] > a["light"]["duty"]
+    assert 0 <= a["light"]["reading"] <= 1023
+
+
+def test_sensor_reading_follows_the_log_of_the_light():
+    sensor = SimLightSensor(0.0)
+    readings = []
+    for lux in (0.0, 1.0, 10.0, 100.0, 1000.0, 100000.0):
+        sensor.set_room(lux)
+        readings.append(sensor.read())
+    assert readings[0] == 0 and readings[-1] == 1023 and readings[-2] == 1023
+    assert readings == sorted(readings)
+    assert 300 < readings[2] < 400, readings
+
+
 def main():
     for test in (test_homes_from_anywhere, test_homing_goes_forward_only, test_speed_limit,
                  test_idle_saves_no_burst, test_shortest_way, test_arrives_and_matches_the_core,
@@ -273,7 +346,11 @@ def main():
                  test_southern_shade_turns_the_other_way, test_no_drift,
                  test_power_cut_and_knocked_parts, test_lost_steps_are_found_at_the_sensor,
                  test_dead_sensor_faults_that_axis_only, test_zone_known_switches,
-                 test_zone_only_changes_at_the_switches, test_summer_time_through_the_controller):
+                 test_zone_only_changes_at_the_switches, test_summer_time_through_the_controller,
+                 test_light_dark_and_bright,
+                 test_light_stays_within_limits_and_fades, test_light_ignores_a_short_shadow,
+                 test_light_does_not_touch_the_motors,
+                 test_sensor_reading_follows_the_log_of_the_light):
         test()
     print("firmware tests passed")
 

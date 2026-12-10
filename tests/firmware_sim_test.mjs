@@ -62,7 +62,6 @@ for (const [lat, zone] of [[51.48, "Europe/London"], [-33.87, "Australia/Sydney"
 }
 assert.ok(compared > 100, `${compared}`);
 
-console.log("firmware sim test passed");
 
 // A power cut, with the parts knocked while it is off: the program finds home again
 // and the parts end where the dial says.
@@ -90,3 +89,26 @@ console.log("firmware sim test passed");
   assert.equal(found.motors.hand.slips, 1);
   assert.ok(near(found.angles.hand, found.motors.hand.target));
 }
+
+// The light: a dark room gives the floor, a bright one full, and the motors do not care.
+{
+  const t = zonedToCore(2026, 12, 21, 12, 0, "Europe/London");
+  engine.setZone(t.offset, "none");
+  engine.room(0);
+  let dark;
+  for (let i = 0; i < 40; i++) dark = engine.tick(t.day, t.sec, 1000);
+  engine.room(1000);
+  let bright;
+  for (let i = 0; i < 40; i++) bright = engine.tick(t.day, t.sec, 1000);
+  assert.ok(Math.abs(dark.duty - 0.15) < 1e-6, `${dark.duty}`);
+  assert.ok(Math.abs(bright.duty - 1) < 1e-6, `${bright.duty}`);
+  assert.equal(dark.light.reading, 0);
+  assert.equal(bright.light.reading, 1023);
+  for (const name of Object.keys(dark.angles)) assert.equal(dark.angles[name], bright.angles[name], name);
+  // A power cut puts the LED out.
+  engine.power(false);
+  assert.equal(engine.tick(t.day, t.sec, 1000).duty, 0);
+  engine.power(true);
+  engine.room(100);
+}
+console.log("firmware sim test passed");

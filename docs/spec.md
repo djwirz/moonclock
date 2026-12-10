@@ -106,7 +106,7 @@ These replace two of the version-one non-goals in §4 (CAD, and a 3D engine or f
         -> four motor drivers: shade, hand, sunrise mark, sunset mark
         -> the 3D model (in the browser) or real motors (later)
 
-Slice 1 has simulated motors, with assumed figures, and the page as the time source. Slice 2 (ADR 0006) takes away the motors' position: each has an index sensor, the program finds home on every power-up, and lost steps are corrected when a part passes its sensor. Slice 3 (ADR 0007) has the program work out the local offset itself from a stored zone, with two summer-time rules. Later slice: the light sensor and light.
+Slice 1 has simulated motors, with assumed figures, and the page as the time source. Slice 2 (ADR 0006) takes away the motors' position: each has an index sensor, the program finds home on every power-up, and lost steps are corrected when a part passes its sensor. Slice 3 (ADR 0007) has the program work out the local offset itself from a stored zone, with two summer-time rules. Slice 4 (ADR 0008) adds a light sensor and an LED the program sets by duty cycle: dimmer in a dark room, full in a lit one, with a floor, smoothing and a slew limit. That finishes the module slices planned so far.
 
 ## 10. Open questions
 - Where do the marks go when the sun does not rise or set? For now they park either side of the bottom of the dial, which does not tell polar day from polar night.
@@ -119,6 +119,7 @@ Slice 1 has simulated motors, with assumed figures, and the page as the time sou
 - How fast does playback run on a real phone? Slice 5 renders the moon (about 45 to 55 ms a picture in the desktop browser pane) only when the phase changes by a tenth of a degree, and the dial every frame (well under a millisecond). Frame rate was not measured in a visible window or on a phone, because the pane throttles animation frames when hidden. To be measured by looking and with a timer on a real device.
 - Hardware, later: motor-driven hand or a movement (a plain movement ignores daylight saving); how marks are moved; noise; setting time and location.
 - Hand and marks share one dial centre. Three independent drives there need concentric shafts or a rim drive, and each needs an index sensor; not worked out.
+- Is dimmer-in-the-dark the right way round, and are the floor (0.15), the full point (about 60 lux) and the four-second fade right? These are guesses (ADR 0008), to be judged on a real moon.
 - What does the clock do if its time source loses power too? Homing assumes the time is right.
 - Which index sensor, and how exact is its angle? The simulation's is exact.
 - Does the browser build of MicroPython meet the load-time target? Slice 2: the download is small (about 200 KB of WebAssembly compressed) and the core was ready in about 0.1 s from a local server. Not yet measured over a real network or on a phone; re-check after the first deploy.
