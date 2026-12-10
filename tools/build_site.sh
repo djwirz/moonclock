@@ -46,7 +46,7 @@ for f in LICENSE build/three.module.js build/three.core.js \
 done
 cd "$TMP"
 
-cp "$ROOT"/site/model.html "$ROOT"/site/model.js "$ROOT"/site/model-pose.js "$OUT/"
+cp "$ROOT"/site/model.html "$ROOT"/site/model.js "$ROOT"/site/model-pose.js "$ROOT"/site/zones.js "$OUT/"
 cp "$ROOT"/site/index.html "$ROOT"/site/app.js "$ROOT"/site/engine.js "$ROOT"/site/tz.js \
    "$ROOT"/site/draw.js "$ROOT"/site/moon.js "$ROOT"/site/dial.js "$ROOT"/site/scene.js "$ROOT"/site/playback.js "$ROOT"/site/style.css "$ROOT"/site/moon-map.jpg "$OUT/"
 cp "$ROOT/site/bridge.py" "$OUT/py/"

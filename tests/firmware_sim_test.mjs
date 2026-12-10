@@ -22,8 +22,9 @@ const engine = await loadEngine({
 });
 
 function settle(t) {
+  engine.setZone(t.offset, "none"); // this test is about motors; zones have their own test
   let report;
-  for (let i = 0; i < 40; i++) report = engine.tick(t.day, t.sec, t.offset, 1000);
+  for (let i = 0; i < 40; i++) report = engine.tick(t.day, t.sec, 1000);
   assert.equal(report.phase, "running", "homing finished");
   assert.ok(Object.values(report.motors).every((m) => m.state === "there"), "motors arrive");
   return report;
@@ -70,12 +71,14 @@ console.log("firmware sim test passed");
   const t = zonedToCore(2026, 12, 21, 12, 0, "Europe/London");
   const before = settle(t);
   engine.power(false);
-  const off = engine.tick(t.day, t.sec, t.offset, 1000);
+  engine.setZone(t.offset, "none");
+  const off = engine.tick(t.day, t.sec, 1000);
   assert.equal(off.powered, false);
   assert.equal(off.motors, undefined);
   for (const [name, count] of [["shade", 900], ["hand", -1100], ["sunrise", 400], ["sunset", -700]]) engine.fault("knock", name, count);
   engine.power(true);
-  const start = engine.tick(t.day, t.sec, t.offset, 0);
+  engine.setZone(t.offset, "none");
+  const start = engine.tick(t.day, t.sec, 0);
   assert.equal(start.phase, "homing");
   assert.ok(Object.values(start.motors).every((m) => m.believed === null));
   const after = settle(t);
