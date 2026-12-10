@@ -97,7 +97,21 @@ Version one is built. Dan wants a prototype closer to the real object that stays
 
 These replace two of the version-one non-goals in §4 (CAD, and a 3D engine or free camera). Firmware, hardware and a bill of materials remain out.
 
+**Result:** the trial was merged; this way of working is kept.
+
+### 9.1 The clock's program (ADR 0005)
+
+    instant and UTC offset (time source)
+        -> controller (astronomy core -> wanted angles)
+        -> four motor drivers: shade, hand, sunrise mark, sunset mark
+        -> the 3D model (in the browser) or real motors (later)
+
+Slice 1 has simulated motors, with assumed figures, and the page as the time source. Later slices: finding the starting position, power loss, the time offset without a browser, and the light sensor and light.
+
 ## 10. Open questions
+- Where do the marks go when the sun does not rise or set? For now they park either side of the bottom of the dial, which does not tell polar day from polar night.
+- Must the two marks pass each other? They run on one circle; near polar day sunrise and sunset meet at the bottom, where two real marks would collide.
+- How does a board know the UTC offset, including summer time? The page works it out from the browser's zone data; a board has none.
 - Does the moon keep a faint glow at new moon? Slice 3 makes it a setting, off by default, so it can be judged by looking.
 - How big is the moon against the dial, and how far apart are the two parts? Slice 4 draws them as one piece with both as sliders (defaults: moon radius 0.7 of the dial's, a quarter of the dial's radius apart). The defaults are a starting guess, to be judged by looking in a dark room.
 - Surface map: settled in slice 3. NASA SVS 4720 (CGI Moon Kit, LRO data), downsampled to a 1024 by 512 greyscale image. NASA's media guidelines say texture maps like this are generally not subject to copyright in the US and ask for NASA to be acknowledged; the page and README do.

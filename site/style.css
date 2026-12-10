@@ -69,3 +69,6 @@ input, button { min-height: 2.75rem; }
 #view { display: block; width: 100%; height: min(70vh, 34rem); border-radius: 6px; touch-action: none; }
 .buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 a { color: var(--sunrise); }
+#motors { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#motors th, #motors td { text-align: left; padding: 0.15rem 1rem 0.15rem 0; }
+#motors th { color: var(--muted); font-weight: 400; }

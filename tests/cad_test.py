@@ -51,6 +51,22 @@ def test_shade_turns_freely(parts):
         assert overlap(parts[a], parts[b]) < 0.01, f"{a} overlaps {b}"
 
 
+def test_hand_and_marks_turn_freely(parts):
+    d = Dimensions()
+    pivot = Axis((0, 0, d.dial_centre_z), (0, 1, 0))
+    for angle in (0, 37, 90, 180, 270):
+        for name in ("hand", "sunrise_mark", "sunset_mark"):
+            turned = parts[name].rotate(pivot, angle) if angle else parts[name]
+            for other in ("dial", "case", "globe"):
+                shared = overlap(turned, parts[other])
+                assert shared < 0.01, f"{name} hits {other} at {angle} ({shared:.2f} mm3)"
+    # The marks run in one plane and the hand passes in front of them.
+    assert parts["hand"].bounding_box().max.Y < parts["sunrise_mark"].bounding_box().min.Y
+    # Drawn where REST says: sunrise on the left, sunset on the right, hand upward.
+    assert parts["sunrise_mark"].center().X < -100 and parts["sunset_mark"].center().X > 100
+    assert parts["hand"].center().Z > d.dial_centre_z
+
+
 def test_shade_is_the_viewers_half_at_new_moon(parts):
     box = parts["shade"].bounding_box()
     d = Dimensions()
@@ -95,7 +111,8 @@ def test_exports(parts):
 
 def main():
     parts = build_parts()
-    for test in (test_parts, test_shade_turns_freely, test_shade_is_the_viewers_half_at_new_moon,
+    for test in (test_parts, test_shade_turns_freely, test_hand_and_marks_turn_freely,
+                 test_shade_is_the_viewers_half_at_new_moon,
                  test_a_dimension_changes_the_model, test_exports):
         print("test", test.__name__)
         test(parts)

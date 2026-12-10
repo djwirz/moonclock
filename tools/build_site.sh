@@ -1,5 +1,6 @@
 #!/bin/sh
-# Assemble the static site in dist/: the page, the Python core, and a pinned
+# Assemble the static site in dist/: the pages, the Python core and the clock's
+# program, and a pinned
 # MicroPython WebAssembly build, so a viewer's browser fetches only our files.
 # The 3D model is built from cad/ (ADR 0004): with $CAD_PYTHON if set (an
 # interpreter with cad/requirements.txt installed), otherwise through uv.
@@ -25,7 +26,7 @@ fi
 tar xzf ./*.tgz
 
 rm -rf "$OUT"
-mkdir -p "$OUT/vendor" "$OUT/py/moonclock_core"
+mkdir -p "$OUT/vendor" "$OUT/py/moonclock_core" "$OUT/py/firmware"
 cp package/micropython.mjs package/micropython.wasm "$OUT/vendor/"
 cp package/README.md "$OUT/vendor/MICROPYTHON-README.md"
 # Three.js for the model page, keeping its folder layout so its imports resolve.
@@ -50,7 +51,8 @@ cp "$ROOT"/site/index.html "$ROOT"/site/app.js "$ROOT"/site/engine.js "$ROOT"/si
    "$ROOT"/site/draw.js "$ROOT"/site/moon.js "$ROOT"/site/dial.js "$ROOT"/site/scene.js "$ROOT"/site/playback.js "$ROOT"/site/style.css "$ROOT"/site/moon-map.jpg "$OUT/"
 cp "$ROOT/site/bridge.py" "$OUT/py/"
 cp "$ROOT"/moonclock_core/*.py "$OUT/py/moonclock_core/"
-(cd "$OUT/py" && ls bridge.py moonclock_core/*.py | node -e '
+cp "$ROOT"/firmware/*.py "$OUT/py/firmware/"
+(cd "$OUT/py" && ls bridge.py moonclock_core/*.py firmware/*.py | node -e '
   const files = require("fs").readFileSync(0, "utf8").trim().split("\n");
   console.log(JSON.stringify(files));' > files.json)
 if [ -n "${CAD_PYTHON:-}" ]; then

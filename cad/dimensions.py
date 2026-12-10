@@ -32,6 +32,12 @@ class Dimensions:
     globe_standoff: float = 5.0  # air between the back of the globe and the case
     arm_width: float = 40.0  # the arm that carries the shaft
     arm_thickness: float = 10.0
+    # The hand and the two rim marks, in front of the dial.
+    hand_width: float = 6.0
+    hand_thickness: float = 2.0
+    mark_diameter: float = 16.0
+    mark_thickness: float = 4.0
+    mark_inset: float = 12.0  # from the dial's rim to the centre of a mark
 
     @property
     def moon_radius(self) -> float:
@@ -49,6 +55,11 @@ class Dimensions:
     def dial_centre_z(self) -> float:
         """Height of the dial's centre; the globe's centre is zero."""
         return -(self.moon_radius + self.moon_to_dial + self.dial_diameter / 2)
+
+    @property
+    def dial_face_y(self) -> float:
+        """The front face of the dial (the viewer is toward -y)."""
+        return self.moon_radius + self.globe_standoff - self.dial_thickness
 
     def check(self) -> None:
         """Say plainly why a set of sizes cannot be built."""

@@ -1,42 +1,28 @@
-// The 3D model's shade must light the same side as the front view's moon.
+// How motor angles turn the 3D model's parts.
 //   node tests/model_test.mjs
 import assert from "node:assert/strict";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const load = (f) => import(pathToFileURL(path.join(root, "site", f)).href);
-const { shadeAngle, EXPLODE } = await load("model-pose.js");
-const { shade } = await load("moon.js");
+const { partRotation, MOTOR_PARTS, EXPLODE } = await import(
+  pathToFileURL(path.join(root, "site", "model-pose.js")).href);
 
-// The model draws the shade at the viewer's side: (0, -1, 0) in CAD axes
-// (checked in tests/cad_test.py). Turn it about the vertical, then convert to
-// the screen's axes (x right, z toward the viewer): CAD (x, y, z) is (x, z, -y).
-function coveredDirection(angle) {
-  const x = Math.sin(angle);
-  const y = -Math.cos(angle);
-  return { x, z: -y };
+// A turn about +y takes the dial's top (+z) toward +x, the viewer's right.
+const tip = (r) => ({ x: Math.sin(r), z: Math.cos(r) });
+for (const [motor, rest, x, z] of [[0, 0, 0, 1], [90, 0, 1, 0], [180, 0, 0, -1],
+  [270, 270, -1, 0], [90, 270, 1, 0], [90, 90, 1, 0]]) {
+  const { axis, radians } = partRotation("hand", motor, rest);
+  assert.equal(axis, "y");
+  // The part starts at its rest angle and ends pointing at the motor's angle.
+  const end = tip(radians + (rest * Math.PI) / 180);
+  assert.ok(Math.abs(end.x - x) < 1e-9 && Math.abs(end.z - z) < 1e-9, `${motor} from ${rest}`);
 }
+assert.equal(partRotation("shade", 90).axis, "z");
+assert.ok(Math.abs(partRotation("shade", 90).radians - Math.PI / 2) < 1e-12);
 
-let checked = 0;
-for (const mirror of [false, true]) {
-  for (let psi = 0; psi < 360; psi += 15) {
-    const c = coveredDirection(shadeAngle(psi, mirror));
-    for (let x = -0.95; x < 1; x += 0.1) {
-      const z = Math.sqrt(1 - x * x); // a point on the front of the globe
-      const lit = x * c.x + z * c.z < 0; // not on the shade's half
-      const front = shade(x * (mirror ? -1 : 1), z, psi, 0);
-      if (front === 0 || front === 1) {
-        const onEdge = Math.abs(x * c.x + z * c.z) < 1e-9;
-        if (!onEdge) {
-          assert.equal(lit, front === 1, `psi ${psi} mirror ${mirror} x ${x.toFixed(2)}`);
-          checked++;
-        }
-      }
-    }
-  }
-}
-assert.ok(checked > 800, `only ${checked} points compared`);
-assert.deepEqual(Object.keys(EXPLODE).sort(), ["case", "dial", "globe", "led", "shade", "shaft"]);
+const parts = ["case", "dial", "globe", "hand", "led", "shade", "shaft", "sunrise_mark", "sunset_mark"];
+assert.deepEqual(Object.keys(EXPLODE).sort(), parts);
+for (const part of Object.values(MOTOR_PARTS)) assert.ok(parts.includes(part), part);
 
 console.log("model test passed");

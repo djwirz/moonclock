@@ -1,5 +1,5 @@
 // Loads MicroPython (WebAssembly), writes the Python core into its filesystem
-// and returns a function that computes the clock state. Works in a browser
+// and returns functions that compute the clock state and run the clock's program. Works in a browser
 // and in Node, so the same code path is tested in CI.
 
 /**
@@ -14,6 +14,7 @@ export async function loadEngine({ mjsUrl, wasmUrl, files, readText }) {
   const mp = await loadMicroPython({ url: wasmUrl, stdout: (s) => console.log(s) });
   mp.FS.mkdir("/lib");
   mp.FS.mkdir("/lib/moonclock_core");
+  mp.FS.mkdir("/lib/firmware");
   for (const path of files) {
     mp.FS.writeFile("/lib/" + path, await readText(path));
   }
@@ -23,6 +24,14 @@ export async function loadEngine({ mjsUrl, wasmUrl, files, readText }) {
     /** @returns {object} state from moonclock_core.clock_state */
     state(day, sec, lat, lon, offset) {
       return JSON.parse(bridge.state(day, sec, lat, lon, offset));
+    },
+    /** Start the clock's program (firmware/), or move it to another place. */
+    configure(lat, lon) {
+      bridge.configure(lat, lon);
+    },
+    /** Run the program for elapsedMs of real time; returns its motors. */
+    tick(day, sec, offset, elapsedMs) {
+      return JSON.parse(bridge.tick(day, sec, offset, elapsedMs));
     },
   };
 }

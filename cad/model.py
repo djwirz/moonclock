@@ -6,14 +6,21 @@ sense as the front view in site/moon.js.
 
 The shade is drawn at phase angle 0 (new moon): it covers the viewer's side.
 The page turns it about the vertical axis from there (site/model-pose.js).
-No motor, wiring, fixings or joinery are modelled.
+The hand is drawn at noon and the marks at 06:00 and 18:00 (REST); the page
+turns them from there about the dial's centre.
+No motor, wiring, fixings or joinery are modelled, and nothing shows how the
+hand or marks would be driven.
 """
+
+import math
 
 from build123d import Box, Color, Compound, Cylinder, Location, Sphere
 
 from cad.dimensions import Dimensions
 
-PARTS = ("globe", "shade", "shaft", "led", "case", "dial")
+PARTS = ("globe", "shade", "shaft", "led", "case", "dial", "hand", "sunrise_mark", "sunset_mark")
+# Dial angle each part is drawn at, degrees clockwise from the top as seen from the front.
+REST = {"hand": 0.0, "sunrise_mark": 270.0, "sunset_mark": 90.0}
 SHADE_COLLAR_RADIUS = 15.0
 
 
@@ -96,6 +103,31 @@ def _dial(d: Dimensions):
     return _at(disc, y=front - d.dial_thickness / 2, z=d.dial_centre_z)
 
 
+def _hand(d: Dimensions):
+    face = d.dial_face_y - d.mark_thickness - 2 * d.running_gap  # in front of the marks
+    length = d.dial_diameter / 2 - d.mark_inset
+    tail = 2 * d.hand_width
+    bar = _at(
+        Box(d.hand_width, d.hand_thickness, length + tail),
+        y=face - d.hand_thickness / 2,
+        z=d.dial_centre_z + (length - tail) / 2,
+    )
+    hub = Cylinder(d.hand_width * 1.4, d.hand_thickness, rotation=(90, 0, 0))
+    return bar + _at(hub, y=face - d.hand_thickness / 2, z=d.dial_centre_z)
+
+
+def _mark(d: Dimensions, name: str):
+    angle = math.radians(REST[name])
+    radius = d.dial_diameter / 2 - d.mark_inset
+    disc = Cylinder(d.mark_diameter / 2, d.mark_thickness, rotation=(90, 0, 0))
+    return _at(
+        disc,
+        x=radius * math.sin(angle),
+        y=d.dial_face_y - d.running_gap - d.mark_thickness / 2,
+        z=d.dial_centre_z + radius * math.cos(angle),
+    )
+
+
 _BUILDERS = {
     "globe": (_globe, (0.93, 0.91, 0.84)),
     "shade": (_shade, (0.32, 0.42, 0.62)),
@@ -103,6 +135,9 @@ _BUILDERS = {
     "led": (_led, (1.0, 0.72, 0.25)),
     "case": (_case, (0.55, 0.38, 0.22)),
     "dial": (_dial, (0.30, 0.31, 0.36)),
+    "hand": (_hand, (0.92, 0.90, 0.82)),
+    "sunrise_mark": (lambda d: _mark(d, "sunrise_mark"), (0.94, 0.60, 0.29)),
+    "sunset_mark": (lambda d: _mark(d, "sunset_mark"), (0.71, 0.55, 0.88)),
 }
 
 
